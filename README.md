@@ -142,6 +142,98 @@ npm run lint && npm run typecheck && npm test
   reference dataset), a rate-limit test, and an OpenAPI completeness check.
 - An injectable clock makes session expiry, reminder due dates and the AI quota window
   deterministic.
+- **Personal access tokens** (`tokens.test.ts`, `token-access.test.ts`): lifecycle, the
+  10-token limit, and the access matrix (read vs write, session-only routes, cross-user,
+  revoked and expired).
+- **MCP server** (`apps/mcp`): `cd apps/mcp; uv run pytest`. See [apps/mcp/README.md](apps/mcp/README.md).
+
+### Testing by hand (Windows PowerShell)
+
+These steps work in Windows PowerShell 5.1 and PowerShell 7. Use two windows, both opened in the
+repository root.
+
+**Window 1: start the app.** Leave it running.
+
+```powershell
+docker compose up -d db
+npm run db:migrate
+npm run dev
+```
+
+**Dashboard:** open http://localhost:5173 and click **Try the demo**. The demo account has
+invented applications, reminders and a resume, and is deleted after 24 hours.
+
+**Window 2: the API.** Run the blocks in order, in the same window: later blocks use variables
+from earlier ones.
+
+1. Start a demo session and add a helper that prints the status and error code of a call. The
+   `-Body '{}'` matters: without a body, Windows PowerShell sends a form content type, which the
+   API rejects.
+
+   ```powershell
+   $api = "http://127.0.0.1:4000"
+   $s = Invoke-RestMethod -Method Post "$api/v1/auth/demo" -ContentType 'application/json' -Body '{}'
+   $session = @{ Authorization = "Bearer $($s.token)" }
+   function Invoke-Check {
+     param([string]$Method, [string]$Path, [hashtable]$Headers, [string]$Body)
+     $params = @{ Method = $Method; Uri = "$api$Path"; Headers = $Headers }
+     if ($Body) { $params.ContentType = 'application/json'; $params.Body = $Body }
+     try { Invoke-RestMethod @params | Out-Null; "$Method $Path -> OK" }
+     catch {
+       if (-not $_.ErrorDetails) { return "$Method $Path -> no response: $($_.Exception.Message)" }
+       "$Method $Path -> $($_.Exception.Response.StatusCode.value__) $(($_.ErrorDetails.Message | ConvertFrom-Json).code)"
+     }
+   }
+   ```
+
+2. Read data with the session:
+
+   ```powershell
+   (Invoke-RestMethod "$api/v1/applications?pageSize=5" -Headers $session).items | Select-Object company, role, stage
+   (Invoke-RestMethod "$api/v1/stats" -Headers $session).totals
+   ```
+
+   Expected: five applications, and totals of 15 applications, 12 submitted, 6 responses, 2 offers.
+
+3. Create a read-only personal access token. The full token is returned only in this response:
+
+   ```powershell
+   $t = Invoke-RestMethod -Method Post "$api/v1/tokens" -Headers $session -ContentType 'application/json' -Body '{"name":"Laptop","scope":"read"}'
+   $t | Select-Object name, prefix, scope, expiresAt
+   $pat = @{ Authorization = "Bearer $($t.token)" }
+   ```
+
+   Expected: scope `read` and an expiry 90 days from now.
+
+4. Check what the read token may do:
+
+   ```powershell
+   Invoke-Check GET  /v1/applications $pat
+   Invoke-Check POST /v1/applications $pat '{"company":"X","role":"Y"}'
+   Invoke-Check GET  /v1/tokens $pat
+   Invoke-Check POST /v1/auth/logout $pat '{}'
+   ```
+
+   Expected, in order: `OK`, `403 insufficient_scope`, `403 session_required`,
+   `403 session_required`.
+
+5. The token list never shows the secret:
+
+   ```powershell
+   (Invoke-RestMethod "$api/v1/tokens" -Headers $session).items | Select-Object name, prefix, scope, lastUsedAt
+   ```
+
+6. Revoke the token; it stops working at once:
+
+   ```powershell
+   Invoke-Check DELETE "/v1/tokens/$($t.id)" $session
+   Invoke-Check GET /v1/applications $pat
+   ```
+
+   Expected: `OK`, then `401 unauthorized`.
+
+To try the MCP server, create another token as in step 3 and follow
+[Testing by hand in apps/mcp/README.md](apps/mcp/README.md#testing-by-hand).
 
 ### Running against Neon
 
