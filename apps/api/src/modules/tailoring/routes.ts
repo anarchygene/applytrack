@@ -59,7 +59,7 @@ export const tailoringRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/applications/:id/tailorings',
     {
-      config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+      config: { sessionOnly: true, rateLimit: { max: 5, timeWindow: '1 minute' } },
       schema: {
         ...common,
         summary: 'Generate AI resume suggestions for an application',

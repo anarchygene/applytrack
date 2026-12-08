@@ -64,7 +64,7 @@ export function useTestApp(options: TestOptions = {}): TestContext {
 
 export async function resetDb({ db }: Database) {
   await db.execute(
-    sql`TRUNCATE users, sessions, applications, stage_events, reminders, tailorings CASCADE`,
+    sql`TRUNCATE users, sessions, personal_access_tokens, applications, stage_events, reminders, tailorings CASCADE`,
   );
 }
 
@@ -135,4 +135,34 @@ export async function createApplication(
     string,
     unknown
   >;
+}
+
+export interface TestToken extends TestUser {
+  tokenId: string;
+  prefix: string;
+}
+
+/** Creates a personal access token for `user` (signed in by session) and returns it as a caller. */
+export async function createToken(
+  app: FastifyInstance,
+  user: TestUser,
+  body: { name?: string; scope?: 'read' | 'write'; expiresInDays?: number } = {},
+): Promise<TestToken> {
+  const res = await call(app, user, 'POST', '/v1/tokens', {
+    name: body.name ?? 'Test token',
+    scope: body.scope ?? 'read',
+    ...(body.expiresInDays !== undefined ? { expiresInDays: body.expiresInDays } : {}),
+  });
+  if (res.status !== 201) {
+    throw new Error(`token create failed: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+  const { id, token, prefix } = res.body as { id: string; token: string; prefix: string };
+  return {
+    id: user.id,
+    email: user.email,
+    token,
+    tokenId: id,
+    prefix,
+    headers: { authorization: `Bearer ${token}` },
+  };
 }

@@ -1,10 +1,27 @@
+<!--
+Sync Impact Report (review scratch; remove before committing)
+- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance; no principle removed or
+  redefined)
+- Modified principles:
+  - I. API-First, Contract-Driven: names the MCP server as a second client; clients MUST NOT read
+    the database directly; typed clients MUST be generated from the OpenAPI document.
+  - II. Test-First Discipline: the MCP server's integration tests run against the real API and
+    PostgreSQL.
+  - III. Secure by Default: rules for personal access tokens (hashed, scoped, revocable, shown once).
+  - V. Observable and Operable: structured-log rule extended to Python (structlog); health/ready
+    endpoints scoped to HTTP services.
+- Added sections: none (Technology and Platform Constraints gains an `apps/mcp` entry and pgvector)
+- Removed sections: none
+- Templates requiring updates: none (plan, spec and tasks templates read the constitution at runtime)
+- Follow-up TODOs: none
+-->
 # ApplyTrack Constitution
 
 ## Core Principles
 
 ### I. API-First, Contract-Driven
 
-The HTTP API is the product; the web dashboard is one client of it.
+The HTTP API is the product; the web dashboard and the MCP server are clients of it.
 
 - Every endpoint MUST declare request and response schemas (Zod) that are the single source of
   truth for runtime validation, TypeScript types, and the published OpenAPI document.
@@ -14,18 +31,25 @@ The HTTP API is the product; the web dashboard is one client of it.
   machine-readable `code`.
 - Breaking changes to a published route MUST go behind a new version prefix (`/v2`), never
   silently change `/v1`.
+- Clients MUST use only the public, versioned HTTP API. No client may read or write the database
+  directly.
+- A client in another language MUST generate its request and response types from the OpenAPI
+  document, and CI MUST fail when the generated types drift from it.
 
 Rationale: a contract that is enforced at runtime cannot drift from its documentation, and
-consumers (including our own frontend) can rely on it.
+consumers (our own frontend and MCP server included) can rely on it. Keeping every client on the
+API keeps access control in one place.
 
 ### II. Test-First Discipline (NON-NEGOTIABLE)
 
 - Each user story MUST have automated tests that exercise it end-to-end through the HTTP layer
   before it is considered done.
 - Integration tests MUST run against a real PostgreSQL instance, not mocks of the database.
+- The MCP server's integration tests MUST run against a real API process backed by PostgreSQL,
+  not a mock of the API.
 - Pure domain logic (status transitions, statistics, reminder scheduling) MUST have unit tests.
-- External services (the LLM provider) MUST be faked behind an interface in tests; tests MUST
-  NOT make network calls to third parties.
+- External services (the LLM provider, the embedding model) MUST be faked behind an interface in
+  tests; tests MUST NOT make network calls to third parties.
 - The `main` branch MUST stay green: lint, type-check, and all tests pass in CI.
 
 Rationale: tests against the real database catch the bugs that matter in a data-centric API
@@ -41,9 +65,14 @@ Rationale: tests against the real database catch the bugs that matter in a data-
 - Authentication and AI endpoints MUST be rate-limited.
 - Secrets MUST come from environment variables only and MUST NOT be committed, logged, or
   returned in responses. Logs MUST NOT contain passwords, tokens, or full resume text.
+- Personal access tokens MUST be stored only as a hash, shown in full exactly once at creation,
+  carry the narrowest scope that serves the task (`read` or `write`), and be revocable and
+  expirable. A token without the required scope gets `403`; a missing, revoked or expired token
+  gets `401`.
 
 Rationale: a job tracker holds personal career data; leaking it across accounts is the most
-serious failure this system can have.
+serious failure this system can have. Tokens handed to AI tools widen the attack surface, so they
+get least privilege by default.
 
 ### IV. Layered Simplicity
 
@@ -58,8 +87,9 @@ Rationale: a small, legible codebase is easier to review, explain, and extend.
 
 ### V. Observable and Operable
 
-- Logs MUST be structured JSON (pino) and carry a per-request id.
-- The service MUST expose `GET /health` (liveness) and `GET /ready` (checks the database).
+- Logs MUST be structured JSON and carry a per-request id: pino in Node.js, structlog in Python.
+- Every HTTP service MUST expose `GET /health` (liveness) and `GET /ready` (checks its
+  dependencies).
 - Configuration MUST follow twelve-factor rules: read from the environment, validated at
   startup, failing fast with a clear message when invalid.
 - The process MUST shut down gracefully on `SIGTERM` (stop accepting requests, drain, close the
@@ -71,8 +101,8 @@ work from a demo.
 
 ### VI. Optional Integrations Degrade Gracefully
 
-- Third-party integrations (the Claude API) MUST be optional: the application MUST start and
-  all core features MUST work when the integration is not configured.
+- Third-party integrations (the Claude API, the embedding model) MUST be optional: the
+  application MUST start and all core features MUST work when the integration is not configured.
 - Calls to third parties MUST have timeouts, bounded input size, and per-user rate/usage limits.
 - When an integration is unavailable, the API MUST respond with a clear, documented error
   (`503` with a problem `code`), never a crash or a hang.
@@ -81,12 +111,18 @@ Rationale: core functionality must never depend on a paid or flaky external serv
 
 ## Technology and Platform Constraints
 
-- Language: TypeScript (strict mode) on Node.js 22 LTS or newer, ES modules.
+- Language: TypeScript (strict mode) on Node.js 22 LTS or newer, ES modules. The one exception is
+  `apps/mcp` (below).
 - API: Fastify with Zod type provider; OpenAPI via `@fastify/swagger`.
-- Data: PostgreSQL 16+ accessed through Drizzle ORM; migrations via drizzle-kit.
+- Data: PostgreSQL 16+ accessed through Drizzle ORM; migrations via drizzle-kit. The `pgvector`
+  extension is permitted for search.
 - Frontend: React + Vite + TypeScript, consuming only the public API.
+- MCP server (`apps/mcp`): Python 3.12+, the official MCP Python SDK, async `httpx`, pydantic;
+  packaged with `uv`; tested with pytest and pytest-asyncio; checked with ruff and mypy (strict).
+  It consumes only the public API.
 - Testing: Vitest for unit and integration tests; Supertest-style injection via Fastify `inject`.
-- Packaging: npm workspaces monorepo (`apps/api`, `apps/web`); the API ships as a Docker image.
+- Packaging: npm workspaces monorepo (`apps/api`, `apps/web`) plus the standalone Python project
+  `apps/mcp`; the API ships as a Docker image.
 - Hosting target: Render (API + static site) with Neon PostgreSQL; nothing may assume a
   persistent local filesystem.
 
@@ -94,7 +130,8 @@ Rationale: core functionality must never depend on a paid or flaky external serv
 
 - Work follows Spec Kit: specify → plan → tasks → implement. Specs live in `specs/`.
 - Every change passes `npm run lint`, `npm run typecheck`, and `npm test` locally and in GitHub
-  Actions before merging to `main`.
+  Actions before merging to `main`. Changes to `apps/mcp` also pass `ruff check`, `mypy` and
+  `pytest`.
 - Commits are small and descriptive (Conventional Commits style: `feat:`, `fix:`, `docs:` ...).
 - The README MUST stay accurate: setup, environment variables, architecture, and how to run
   tests.
@@ -109,4 +146,4 @@ Amendments are made by editing this file through `/speckit-constitution`, with t
 by semantic versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle
 or materially expanding guidance, PATCH for clarifications.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-11-05
+**Version**: 1.1.0 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-12-08

@@ -27,6 +27,7 @@ import { applicationRoutes } from './modules/applications/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { reminderRoutes } from './modules/reminders/routes.js';
 import { statsRoutes } from './modules/stats/routes.js';
+import { tokenRoutes } from './modules/tokens/routes.js';
 import type { TailoringProvider } from './modules/tailoring/provider.js';
 import { tailoringRoutes } from './modules/tailoring/routes.js';
 
@@ -137,6 +138,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           'Track job applications through a hiring pipeline, with reminders, statistics and ' +
           'optional AI resume tailoring. Authenticate with the `at_session` cookie set by ' +
           '`/v1/auth/login`, or send the returned token as `Authorization: Bearer <token>`. ' +
+          'Scripts and AI assistants can instead use a personal access token (`atp_…`, see ' +
+          '`/v1/tokens`) as a bearer token: `read` tokens may only call GET endpoints, and token ' +
+          'management, sign-out, account changes and AI tailoring require a session. ' +
           'Errors use RFC 9457 `application/problem+json` with a stable `code`.',
       },
       tags: [
@@ -145,6 +149,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         { name: 'Reminders', description: 'Follow-ups and to-dos' },
         { name: 'Stats', description: 'Job search statistics' },
         { name: 'AI', description: 'Optional AI resume tailoring' },
+        { name: 'Tokens', description: 'Personal access tokens for scripts and AI assistants' },
         { name: 'Platform', description: 'Health and readiness' },
       ],
       components: {
@@ -197,6 +202,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await v1.register(reminderRoutes);
       await v1.register(statsRoutes);
       await v1.register(tailoringRoutes);
+      await v1.register(tokenRoutes);
     },
     { prefix: '/v1' },
   );

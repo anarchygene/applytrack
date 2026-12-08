@@ -44,6 +44,8 @@ export function pageOf<T extends z.ZodType>(item: T) {
 export const errorResponses = {
   400: problemSchema,
   401: problemSchema,
+  /** `insufficient_scope` (read-only access token on a change) or `session_required`. */
+  403: problemSchema,
   404: problemSchema,
 } as const;
 

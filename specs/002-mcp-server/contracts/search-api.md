@@ -1,0 +1,51 @@
+# Contract: Search (M3)
+
+## GET /v1/search
+
+Token-eligible (read scope is enough). Searches only the caller's applications (FR-022).
+
+Query parameters:
+
+| Name | Type | Rules |
+|------|------|-------|
+| `q` | string | Required; trimmed length 1–200, else `400 validation_failed` |
+| `limit` | integer | 1–10, default 10 (applications returned) |
+
+`200`:
+
+```json
+{
+  "query": "kafka streaming",
+  "modes": ["keyword", "semantic"],
+  "semanticSkipped": null,
+  "results": [
+    {
+      "applicationId": "3f1c…",
+      "company": "Northwind Logistics",
+      "role": "Data Platform Intern",
+      "stage": "applied",
+      "score": 0.0312,
+      "passages": [
+        {
+          "field": "job_description",
+          "start": 412,
+          "end": 655,
+          "text": "You will build streaming pipelines on Kafka and …",
+          "matchedBy": ["keyword", "semantic"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Rules:
+
+- At most `limit` applications, best first; at most 3 passages each, best first.
+- Every `text` is exactly `source.slice(start, end)` and is at most 300 characters (FR-019).
+- `modes` lists the matchers that ran. Keyword always runs. `semantic` appears only when an
+  embedder is configured and answered in time.
+- `semanticSkipped` is `null` when semantic ran or is not configured; otherwise a short reason such
+  as `"embedding service unavailable"` (edge case: embedder down mid-search).
+- Applications with no job description and no notes never appear and cause no error.
+- Errors: `400 validation_failed` · `401 unauthorized` · `429 rate_limited`.
