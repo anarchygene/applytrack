@@ -30,3 +30,10 @@ npm-debug.log*
 playwright-report/
 test-results/
 .neon
+
+# Python (apps/mcp)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

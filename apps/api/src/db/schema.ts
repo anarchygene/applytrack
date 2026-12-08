@@ -36,13 +36,17 @@ export const SOURCES = [
   'other',
 ] as const;
 
+export const TOKEN_SCOPES = ['read', 'write'] as const;
+
 export type Stage = (typeof STAGES)[number];
 export type WorkMode = (typeof WORK_MODES)[number];
 export type Source = (typeof SOURCES)[number];
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
 export const stageEnum = pgEnum('stage', STAGES);
 export const workModeEnum = pgEnum('work_mode', WORK_MODES);
 export const sourceEnum = pgEnum('source', SOURCES);
+export const tokenScopeEnum = pgEnum('token_scope', TOKEN_SCOPES);
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -75,6 +79,26 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
+/** Personal access tokens for scripts and MCP clients. Only the SHA-256 hash of the secret is stored. */
+export const personalAccessTokens = pgTable(
+  'personal_access_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    prefix: text('prefix').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    scope: tokenScopeEnum('scope').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [index('personal_access_tokens_user_created_idx').on(t.userId, t.createdAt.desc())],
 );
 
 export const applications = pgTable(
@@ -169,3 +193,4 @@ export type ApplicationRow = typeof applications.$inferSelect;
 export type StageEventRow = typeof stageEvents.$inferSelect;
 export type ReminderRow = typeof reminders.$inferSelect;
 export type TailoringRow = typeof tailorings.$inferSelect;
+export type PersonalAccessTokenRow = typeof personalAccessTokens.$inferSelect;

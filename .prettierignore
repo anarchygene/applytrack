@@ -9,3 +9,4 @@ apps/web/src/api/schema.d.ts
 .specify/
 .claude/
 specs/
+apps/mcp/

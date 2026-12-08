@@ -99,11 +99,12 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     '/auth/logout',
     {
       onRequest: app.authenticate,
+      config: { sessionOnly: true },
       schema: {
         tags: ['Auth'],
         summary: 'Sign out and revoke the current session',
         security: secured,
-        response: { 204: noContent, 401: problemSchema },
+        response: { 204: noContent, 401: problemSchema, 403: problemSchema },
       },
     },
     async (request, reply) => {
@@ -131,6 +132,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     '/me',
     {
       onRequest: app.authenticate,
+      config: { sessionOnly: true },
       schema: {
         tags: ['Auth'],
         summary: 'Update profile',
@@ -147,11 +149,12 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     '/me',
     {
       onRequest: app.authenticate,
+      config: { sessionOnly: true },
       schema: {
         tags: ['Auth'],
         summary: 'Permanently delete the account and all of its data',
         security: secured,
-        response: { 204: noContent, 401: problemSchema },
+        response: { 204: noContent, 401: problemSchema, 403: problemSchema },
       },
     },
     async (request, reply) => {
