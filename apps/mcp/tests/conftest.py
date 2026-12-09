@@ -63,6 +63,7 @@ def api_url() -> Iterator[str]:
         "DATABASE_URL": TEST_DATABASE_URL,
         "MIGRATE_ON_START": "true",
         "ANTHROPIC_API_KEY": "",
+        "OLLAMA_URL": "",  # keyword-only search; tests never call a real embedding model
         "WEB_DIST_DIR": "",
     }
     process = subprocess.Popen(

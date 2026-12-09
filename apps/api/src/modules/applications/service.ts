@@ -12,12 +12,9 @@ import {
 import type { AuthUser } from '../../lib/auth.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { insertReminder } from '../reminders/repository.js';
+import { rebuildChunks } from '../search/indexing.js';
 import * as repo from './repository.js';
-import type {
-  ApplicationCreateInput,
-  ApplicationUpdateInput,
-  ListQuery,
-} from './schemas.js';
+import type { ApplicationCreateInput, ApplicationUpdateInput, ListQuery } from './schemas.js';
 
 /** Allowance for client clocks running slightly ahead when back-dating stage changes. */
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
@@ -86,6 +83,10 @@ export async function createApplication(
     if (appliedOn && createsFollowUp(null, stage)) {
       await insertReminder(tx, followUp(user.id, row.id, appliedOn));
     }
+    await rebuildChunks(tx, user.id, row.id, {
+      jobDescription: row.jobDescription,
+      notes: row.notes,
+    });
     return row;
   });
 }
@@ -116,8 +117,13 @@ export async function updateApplication(
       });
     }
 
-    const updated = await repo.updateApplication(tx, user.id, id, patch);
-    return updated!;
+    const updated = (await repo.updateApplication(tx, user.id, id, patch))!;
+    // Keep search passages in step with the text, in the same transaction (FR-021).
+    const changed: Parameters<typeof rebuildChunks>[3] = {};
+    if ('jobDescription' in patch) changed.jobDescription = updated.jobDescription;
+    if ('notes' in patch) changed.notes = updated.notes;
+    if (Object.keys(changed).length > 0) await rebuildChunks(tx, user.id, id, changed);
+    return updated;
   });
 }
 

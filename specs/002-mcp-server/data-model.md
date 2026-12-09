@@ -1,6 +1,6 @@
 # Data Model: ApplyTrack MCP Server and Personal Access Tokens
 
-Adds two tables to the model in [001 data-model](../001-job-tracker-mvp/data-model.md). Existing
+Adds three tables to the model in [001 data-model](../001-job-tracker-mvp/data-model.md). Existing
 tables are unchanged.
 
 ## personal_access_tokens (M1)
@@ -61,6 +61,18 @@ An application whose text fields are non-empty but which has no chunk rows for t
 treated as "not yet indexed". `GET /v1/search` builds its chunks (and their embeddings, when
 configured) before ranking, for at most 20 applications per request, oldest first. Migration `0003`
 creates the table empty and does not back-fill.
+
+## embedding_usage (M3)
+
+| Column | Type | Rules |
+|--------|------|-------|
+| `id` | `bigserial` PK | |
+| `user_id` | `uuid` FK → `users.id`, cascade | Owner of the budget |
+| `chunks` | `integer` NOT NULL | Embeddings charged by this batch (a search query counts as 1) |
+| `created_at` | `timestamptz` NOT NULL | Set from the application clock; usage is the sum over the last 24 hours |
+
+**Index**: `(user_id, created_at)`. The daily budget (`EMBED_DAILY_LIMIT`, FR-022a) is
+`EMBED_DAILY_LIMIT - sum(chunks)` over the rolling window, so it survives restarts.
 
 ## Not persisted
 

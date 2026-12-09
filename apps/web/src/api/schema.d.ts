@@ -1959,6 +1959,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search job descriptions and notes
+         * @description Finds the caller’s applications whose job description or notes match, with the exact passages that matched. Keyword matching always runs; meaning-based matching runs too when an embedding service is configured, answers in time and the user’s daily embedding budget allows. `modes` and `semanticSkipped` say what happened. Limited to 60 searches per minute per user.
+         */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchResponse"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2087,6 +2174,35 @@ export interface components {
                 responded: number;
                 responseRate: number | null;
             }[];
+        };
+        SearchPassageInput: {
+            /** @enum {string} */
+            field: "job_description" | "notes";
+            /** @description Inclusive offset into the source text, in UTF-16 code units */
+            start: number;
+            /** @description Exclusive offset, in UTF-16 code units */
+            end: number;
+            /** @description Exactly `source.slice(start, end)`, at most 300 characters */
+            text: string;
+            matchedBy: ("keyword" | "semantic")[];
+        };
+        SearchResultInput: {
+            /** Format: uuid */
+            applicationId: string;
+            company: string;
+            role: string;
+            /** @enum {string} */
+            stage: "wishlist" | "applied" | "screening" | "interviewing" | "offer" | "accepted" | "rejected" | "withdrawn";
+            score: number;
+            passages: components["schemas"]["SearchPassageInput"][];
+        };
+        SearchResponseInput: {
+            query: string;
+            /** @description Matchers that ran; keyword always runs */
+            modes: ("keyword" | "semantic")[];
+            /** @description Why meaning-based matching was skipped, or null when it ran or is not configured */
+            semanticSkipped: string | null;
+            results: components["schemas"]["SearchResultInput"][];
         };
         PersonalAccessTokenInput: {
             /** Format: uuid */
@@ -2283,6 +2399,35 @@ export interface components {
                 responded: number;
                 responseRate: number | null;
             }[];
+        };
+        SearchPassage: {
+            /** @enum {string} */
+            field: "job_description" | "notes";
+            /** @description Inclusive offset into the source text, in UTF-16 code units */
+            start: number;
+            /** @description Exclusive offset, in UTF-16 code units */
+            end: number;
+            /** @description Exactly `source.slice(start, end)`, at most 300 characters */
+            text: string;
+            matchedBy: ("keyword" | "semantic")[];
+        };
+        SearchResult: {
+            /** Format: uuid */
+            applicationId: string;
+            company: string;
+            role: string;
+            /** @enum {string} */
+            stage: "wishlist" | "applied" | "screening" | "interviewing" | "offer" | "accepted" | "rejected" | "withdrawn";
+            score: number;
+            passages: components["schemas"]["SearchPassage"][];
+        };
+        SearchResponse: {
+            query: string;
+            /** @description Matchers that ran; keyword always runs */
+            modes: ("keyword" | "semantic")[];
+            /** @description Why meaning-based matching was skipped, or null when it ran or is not configured */
+            semanticSkipped: string | null;
+            results: components["schemas"]["SearchResult"][];
         };
         PersonalAccessToken: {
             /** Format: uuid */

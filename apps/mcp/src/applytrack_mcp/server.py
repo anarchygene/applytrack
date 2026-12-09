@@ -20,6 +20,7 @@ from applytrack_mcp.models import (
     ApplicationSummary,
     ReminderList,
     Resume,
+    SearchResponse,
     Stage,
     StageEvent,
     Stats,
@@ -29,6 +30,8 @@ INSTRUCTIONS = """\
 Read-only access to the user's ApplyTrack job search: applications, their stage history,
 reminders and statistics. Every application has an `id`; cite applications by company and role,
 and pass the `id` to get_application for details. Dates are in the user's time zone.
+Use search_job_posts to find applications by what their job description or notes say, and quote the
+returned passages as evidence rather than paraphrasing from memory.
 """
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -135,6 +138,27 @@ def build_server(api: ApplyTrackApi) -> MCPServer:
             return _dump(await api.get("/v1/stats", Stats))
 
         return await _run("tool", "get_stats", fetch)
+
+    @server.tool(annotations=READ_ONLY)
+    async def search_job_posts(
+        query: Annotated[
+            str, Field(min_length=1, max_length=200, description="What to look for, in plain words")
+        ],
+        limit: Annotated[int, Field(ge=1, le=10, description="Most applications to return, at most 10")] = 5,
+    ) -> dict[str, Any]:
+        """Search the user's job descriptions and notes; returns the best-matching applications.
+
+        Each result has the application's id, company and role and up to three passages. A passage
+        is an exact excerpt of the job description or notes (`field`), so quote it as evidence.
+        `modes` says how the match was made: keyword matching always runs, and meaning-based
+        matching is added when it is available (`semanticSkipped` explains when it was not).
+        """
+
+        async def fetch() -> dict[str, Any]:
+            params = {"q": query, "limit": limit}
+            return _dump(await api.get("/v1/search", SearchResponse, params))
+
+        return await _run("tool", "search_job_posts", fetch)
 
     @server.resource(
         "applytrack://resume",

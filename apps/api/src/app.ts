@@ -27,6 +27,8 @@ import { applicationRoutes } from './modules/applications/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { reminderRoutes } from './modules/reminders/routes.js';
 import { statsRoutes } from './modules/stats/routes.js';
+import type { Embedder } from './modules/search/embedder.js';
+import { searchRoutes } from './modules/search/routes.js';
 import { tokenRoutes } from './modules/tokens/routes.js';
 import type { TailoringProvider } from './modules/tailoring/provider.js';
 import { tailoringRoutes } from './modules/tailoring/routes.js';
@@ -37,6 +39,8 @@ export interface AppDeps {
   pool: pg.Pool;
   /** `null` when no AI provider is configured (feature disabled). */
   tailoring: TailoringProvider | null;
+  /** `null` when no embedding service is configured (search is keyword-only). */
+  embedder: Embedder | null;
   now: () => Date;
   /** Disable rate limiting (tests that are not about rate limiting). */
   rateLimitDisabled?: boolean;
@@ -203,6 +207,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await v1.register(statsRoutes);
       await v1.register(tailoringRoutes);
       await v1.register(tokenRoutes);
+      await v1.register(searchRoutes);
     },
     { prefix: '/v1' },
   );

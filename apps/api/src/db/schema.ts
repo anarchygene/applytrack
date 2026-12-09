@@ -85,6 +85,20 @@ export const searchChunks = pgTable(
   ],
 );
 
+/** One row per embedding batch, so the per-user daily embedding budget survives restarts (FR-022a). */
+export const embeddingUsage = pgTable(
+  'embedding_usage',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    chunks: integer('chunks').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('embedding_usage_user_created_idx').on(t.userId, t.createdAt)],
+);
+
 export type Stage = (typeof STAGES)[number];
 export type WorkMode = (typeof WORK_MODES)[number];
 export type Source = (typeof SOURCES)[number];

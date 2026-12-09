@@ -21,6 +21,7 @@ const app = await buildApp({
   db,
   pool,
   tailoring: new FakeTailoringProvider(),
+  embedder: null,
   now: () => new Date(),
 });
 await app.ready();

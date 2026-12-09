@@ -90,14 +90,14 @@ the implementation that makes them pass.
 
 ### Tests (write first, confirm they fail)
 
-- [ ] T026 [P] [US3] Unit tests for the chunker (exact offsets, ≤ 300 chars, sentence boundaries, 20,000-char input, text with non-BMP characters such as emoji where offsets are UTF-16 code units) in apps/api/test/unit/chunker.test.ts
-- [ ] T027 [P] [US3] Integration tests: keyword-only, fake-embedder hybrid, embedder failure → `semanticSkipped`, isolation, validation, freshness after edit, a pre-existing application with no chunks is found after its first search, 429 after the per-minute limit, embedding budget exhausted → keyword only with `semanticSkipped`, in apps/api/test/integration/search.test.ts
+- [X] T026 [P] [US3] Unit tests for the chunker (exact offsets, ≤ 300 chars, sentence boundaries, 20,000-char input, text with non-BMP characters such as emoji where offsets are UTF-16 code units) in apps/api/test/unit/chunker.test.ts
+- [X] T027 [P] [US3] Integration tests: keyword-only, fake-embedder hybrid, embedder failure → `semanticSkipped`, isolation, validation, freshness after edit, a pre-existing application with no chunks is found after its first search, 429 after the per-minute limit, embedding budget exhausted → keyword only with `semanticSkipped`, in apps/api/test/integration/search.test.ts
 
 ### Implementation
 
-- [ ] T028 [US3] Chunker, `Embedder` interface (Ollama + fake), chunk rebuild in application create/update, `EMBED_DAILY_LIMIT` in apps/api/src/config.ts and .env.example, in apps/api/src/modules/search/
-- [ ] T029 [US3] `GET /v1/search` with RRF fusion, lazy back-fill of missing chunks and embeddings, route `config: { rateLimit: { max: 60, timeWindow: '1 minute' } }` and a database-stored daily embedding counter (like the AI quota), in apps/api/src/modules/search/routes.ts
-- [ ] T030 [US3] `search_job_posts` tool + tests in apps/mcp/
+- [X] T028 [US3] Chunker, `Embedder` interface (Ollama; the fake is `ConceptEmbedder` in apps/api/test/helpers/), chunk rebuild in application create/update, `EMBED_DAILY_LIMIT` in apps/api/src/config.ts and .env.example, in apps/api/src/modules/search/
+- [X] T029 [US3] `GET /v1/search` with RRF fusion, lazy back-fill of missing chunks and embeddings, route `config: { rateLimit: { max: 60, timeWindow: '1 minute' } }` and a database-stored daily embedding counter (like the AI quota), in apps/api/src/modules/search/routes.ts
+- [X] T030 [US3] `search_job_posts` tool + tests in apps/mcp/
 
 ---
 

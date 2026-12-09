@@ -1,5 +1,5 @@
 {
-  "id": "6fbc45a7-1b64-490e-8f64-c5ee4a926420",
+  "id": "d5b5ac40-3171-4c8a-9037-eae30de52c23",
   "prevId": "e33790cc-afec-4176-8eb4-972672ba2bf9",
   "version": "7",
   "dialect": "postgresql",
@@ -187,6 +187,80 @@
           "value": "\"applications\".\"salary_min\" IS NULL OR \"applications\".\"salary_max\" IS NULL OR \"applications\".\"salary_min\" <= \"applications\".\"salary_max\""
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.embedding_usage": {
+      "name": "embedding_usage",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chunks": {
+          "name": "chunks",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "embedding_usage_user_created_idx": {
+          "name": "embedding_usage_user_created_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "embedding_usage_user_id_users_id_fk": {
+          "name": "embedding_usage_user_id_users_id_fk",
+          "tableFrom": "embedding_usage",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.personal_access_tokens": {
