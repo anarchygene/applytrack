@@ -48,6 +48,9 @@ Rules:
   `"embedding limit reached"`.
 - Applications with text but no chunks yet are indexed on first search (at most 20 per request).
 - Every `text` is exactly `source.slice(start, end)` and is at most 300 characters (FR-019).
+  `start` and `end` are UTF-16 code units, as JavaScript counts them. A client in another language
+  (the evaluation harness is Python) MUST convert before slicing, for example by encoding the source
+  as UTF-16-LE and slicing at twice the offsets, so text with emoji still verifies.
 - `modes` lists the matchers that ran. Keyword always runs. `semantic` appears only when an
   embedder is configured and answered in time.
 - `semanticSkipped` is `null` when semantic ran or is not configured; otherwise a short reason such

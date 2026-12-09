@@ -45,8 +45,8 @@ createdAt, lastUsedAt, expiresAt`; revoked tokens are hidden. `token_hash` is ne
 | `user_id` | `uuid` FK → `users.id`, cascade | Denormalised for a direct per-user filter (FR-022) |
 | `application_id` | `uuid` FK → `applications.id`, cascade | |
 | `field` | enum (`job_description`, `notes`) | Source field |
-| `start_offset` | `integer` NOT NULL | Inclusive character offset into the source text |
-| `end_offset` | `integer` NOT NULL | Exclusive; `end_offset - start_offset` ≤ 300 |
+| `start_offset` | `integer` NOT NULL | Inclusive offset into the source text, counted in UTF-16 code units (what JavaScript `slice` uses) |
+| `end_offset` | `integer` NOT NULL | Exclusive, UTF-16 code units; `end_offset - start_offset` ≤ 300 |
 | `content` | `text` NOT NULL | Exactly `source.slice(start_offset, end_offset)` (FR-019) |
 | `tsv` | `tsvector` GENERATED ALWAYS AS `to_tsvector('english', content)` STORED | GIN index |
 | `embedding` | `vector(768)` NULL | Filled when an embedder is configured; HNSW cosine index |

@@ -84,9 +84,17 @@ the implementation that makes them pass.
 
 ## Phase 5: User Story 3 — Search with exact passages (P3, M3)
 
-- [ ] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/ (creates the table only; does not back-fill existing applications)
-- [ ] T026 [P] [US3] Unit tests for the chunker (exact offsets, ≤ 300 chars, sentence boundaries, 20,000-char input) in apps/api/test/unit/chunker.test.ts
+### Setup
+
+- [ ] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/ (creates the table only; does not back-fill existing applications). The migration needs the pgvector extension in every database: docker, CI, Neon and the cloud container
+
+### Tests (write first, confirm they fail)
+
+- [ ] T026 [P] [US3] Unit tests for the chunker (exact offsets, ≤ 300 chars, sentence boundaries, 20,000-char input, text with non-BMP characters such as emoji where offsets are UTF-16 code units) in apps/api/test/unit/chunker.test.ts
 - [ ] T027 [P] [US3] Integration tests: keyword-only, fake-embedder hybrid, embedder failure → `semanticSkipped`, isolation, validation, freshness after edit, a pre-existing application with no chunks is found after its first search, 429 after the per-minute limit, embedding budget exhausted → keyword only with `semanticSkipped`, in apps/api/test/integration/search.test.ts
+
+### Implementation
+
 - [ ] T028 [US3] Chunker, `Embedder` interface (Ollama + fake), chunk rebuild in application create/update, `EMBED_DAILY_LIMIT` in apps/api/src/config.ts and .env.example, in apps/api/src/modules/search/
 - [ ] T029 [US3] `GET /v1/search` with RRF fusion, lazy back-fill of missing chunks and embeddings, route `config: { rateLimit: { max: 60, timeWindow: '1 minute' } }` and a database-stored daily embedding counter (like the AI quota), in apps/api/src/modules/search/routes.ts
 - [ ] T030 [US3] `search_job_posts` tool + tests in apps/mcp/
@@ -96,7 +104,11 @@ the implementation that makes them pass.
 ## Phase 6: User Story 4 — Evaluation (P4, M4)
 
 - [ ] T031 [US4] Invented demo dataset and query → expected-application pairs, including queries with no keyword overlap with their expected job description (only those distinguish semantic from keyword search), in apps/mcp/eval/data/
-- [ ] T032 [US4] Harness measuring latency, reliability, recall@5, MRR, groundedness and the access-control matrix; writes apps/mcp/eval/EVALUATION.md; entry point apps/mcp/eval/run.py with `--embedder ollama|none`, and when `ollama` is requested but unreachable it prints a clear error and marks the combined-search section "not measured"
+- [ ] T032 [US4] Harness skeleton: entry point apps/mcp/eval/run.py with `--embedder ollama|none`, `apps/mcp/eval/__init__.py`, seeding of a fresh demo account through the API, driving the MCP tools as an assistant would; add `eval` to ruff and mypy in apps/mcp/pyproject.toml
+- [ ] T032a [US4] Latency and reliability: p50/p95 per tool over at least 100 calls (SC-003); fault run with the API process stopped and with the API slowed by a delaying proxy, recording success rate, error clarity and time to fail (SC-006, at most 15 s) in apps/mcp/eval/
+- [ ] T032b [US4] Retrieval quality: recall@5 and MRR for keyword-only and combined search; groundedness check that every passage equals the source slice, converting UTF-16 offsets (SC-004, SC-005); with `--embedder ollama` unreachable it prints a clear error and marks the combined-search section "not measured" in apps/mcp/eval/
+- [ ] T032c [US4] Access-control matrix: cross-user, read versus write, revoked, expired, missing token, each listed pass/fail (SC-002, SC-007) in apps/mcp/eval/
+- [ ] T032d [US4] Report writer: apps/mcp/eval/EVALUATION.md with every section filled and the embedding model named, or "not measured"
 - [ ] T033 [US4] Link EVALUATION.md from the root README.md; its header says which run produced it
 
 ---
@@ -111,7 +123,7 @@ the implementation that makes them pass.
 ## Phase 8: Polish
 
 - [ ] T036 Remove the Sync Impact Report comment from the constitution before merging
-- [ ] T037 Run quickstart end to end; update root README architecture section
+- [ ] T037 Run quickstart end to end; update the root README architecture section (the EVALUATION.md link itself is T033)
 
 ## Dependencies
 

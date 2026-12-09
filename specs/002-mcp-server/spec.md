@@ -239,9 +239,9 @@ the timeline; with a read token, confirm the same request is refused and nothing
 **Search**
 
 - **FR-018**: Users MUST be able to search their own job descriptions and notes with a query of
-  1–200 characters, receiving at most 10 results. Each result carries the application id, company,
-  role, which field matched (job description or notes), a passage of at most 300 characters and a
-  relevance score.
+  1–200 characters, receiving at most 10 results (one per application). Each result carries the
+  application id, company, role, a relevance score and up to 3 passages, each saying which field
+  matched (job description or notes) and holding at most 300 characters.
 - **FR-019**: Every returned passage MUST be an exact excerpt of the source text.
 - **FR-020**: Keyword matching MUST always be available. Meaning-based matching MUST be used in
   addition when configured; each response MUST say which modes were used.
@@ -277,7 +277,7 @@ the timeline; with a read token, confirm the same request is refused and nothing
 - **Personal Access Token**: A credential a user creates for one tool. Has a name, an identifying
   prefix, a scope (read or write), creation, last-used and expiry times, and a revoked time if
   revoked. Belongs to exactly one user; only a one-way fingerprint of the secret is stored.
-- **Searchable Passage**: A short stretch of one application's job description or notes, kept so
+- **Searchable Passage** (stored as a `search_chunks` row): A short stretch of one application's job description or notes, kept so
   search can return evidence. Belongs to one application (and so to one user); replaced whenever
   the source text changes.
 - **Benchmark Query**: A test question used by the evaluation, with the application(s) a correct
@@ -291,7 +291,9 @@ the timeline; with a read token, confirm the same request is refused and nothing
   under 5 minutes by following the README.
 - **SC-002**: 100% of access-control cases pass: cross-user access, read versus write, revoked,
   expired and missing tokens.
-- **SC-003**: On demo data, 95% of read capability calls return in under 1 second.
+- **SC-003**: On demo data, 95% of read capability calls, including keyword-only search, return in
+  under 1 second. Combined (keyword plus meaning-based) search is measured and reported
+  separately, with a target of 95% under 3 seconds, because it embeds the query.
 - **SC-004**: 100% of search passages returned during the evaluation are exact excerpts of their
   source.
 - **SC-005**: With meaning-based matching on, the expected application appears in the top 5
