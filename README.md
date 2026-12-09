@@ -105,7 +105,7 @@ Prerequisites: Node.js ≥ 22.12 (24 LTS recommended) and Docker.
 ```bash
 npm install
 cp apps/api/.env.example apps/api/.env
-docker compose up -d db          # PostgreSQL 17 on localhost:5433 (dev + test databases)
+docker compose up -d db          # PostgreSQL 17 + pgvector on localhost:5433 (dev + test databases)
 npm run db:migrate
 npm run dev                      # API on :4000, dashboard on :5173 (proxied, same origin)
 ```

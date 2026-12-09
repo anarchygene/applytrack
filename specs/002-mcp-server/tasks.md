@@ -86,7 +86,7 @@ the implementation that makes them pass.
 
 ### Setup
 
-- [ ] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/ (creates the table only; does not back-fill existing applications). The migration needs the pgvector extension in every database: docker, CI, Neon and the cloud container
+- [X] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/ (creates the table only; does not back-fill existing applications). The migration needs the pgvector extension in every database: docker, CI, Neon and the cloud container
 
 ### Tests (write first, confirm they fail)
 

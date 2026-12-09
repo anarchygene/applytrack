@@ -4,6 +4,7 @@ import {
   boolean,
   char,
   check,
+  customType,
   date,
   index,
   integer,
@@ -13,6 +14,7 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
 } from 'drizzle-orm/pg-core';
 
 export const STAGES = [
@@ -37,6 +39,51 @@ export const SOURCES = [
 ] as const;
 
 export const TOKEN_SCOPES = ['read', 'write'] as const;
+export const SEARCH_FIELDS = ['job_description', 'notes'] as const;
+export const EMBEDDING_DIMENSIONS = 768;
+
+/** Postgres full-text search vector; only ever produced by the generated column below. */
+const tsvector = customType<{ data: string }>({
+  dataType() {
+    return 'tsvector';
+  },
+});
+
+export const searchFieldEnum = pgEnum('search_field', SEARCH_FIELDS);
+
+/**
+ * Derived search passages. Each row is an exact slice of an application's job description or notes
+ * (`content === source.slice(startOffset, endOffset)`, offsets in UTF-16 code units). Rebuilt
+ * whenever the source text changes; embeddings are filled in when an embedder is configured.
+ */
+export const searchChunks = pgTable(
+  'search_chunks',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    applicationId: uuid('application_id')
+      .notNull()
+      .references(() => applications.id, { onDelete: 'cascade' }),
+    field: searchFieldEnum('field').notNull(),
+    startOffset: integer('start_offset').notNull(),
+    endOffset: integer('end_offset').notNull(),
+    content: text('content').notNull(),
+    tsv: tsvector('tsv').generatedAlwaysAs(sql`to_tsvector('english', content)`),
+    embedding: vector('embedding', { dimensions: EMBEDDING_DIMENSIONS }),
+    embeddingModel: text('embedding_model'),
+  },
+  (t) => [
+    check(
+      'search_chunks_length_check',
+      sql`${t.endOffset} > ${t.startOffset} AND ${t.endOffset} - ${t.startOffset} <= 300`,
+    ),
+    index('search_chunks_user_app_idx').on(t.userId, t.applicationId, t.field),
+    index('search_chunks_tsv_idx').using('gin', t.tsv),
+    index('search_chunks_embedding_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
+  ],
+);
 
 export type Stage = (typeof STAGES)[number];
 export type WorkMode = (typeof WORK_MODES)[number];
@@ -65,7 +112,11 @@ export const users = pgTable(
     isDemo: boolean('is_demo').notNull().default(false),
     ...timestamps,
   },
-  (t) => [index('users_demo_created_idx').on(t.createdAt).where(sql`${t.isDemo}`)],
+  (t) => [
+    index('users_demo_created_idx')
+      .on(t.createdAt)
+      .where(sql`${t.isDemo}`),
+  ],
 );
 
 export const sessions = pgTable(
@@ -194,3 +245,4 @@ export type StageEventRow = typeof stageEvents.$inferSelect;
 export type ReminderRow = typeof reminders.$inferSelect;
 export type TailoringRow = typeof tailorings.$inferSelect;
 export type PersonalAccessTokenRow = typeof personalAccessTokens.$inferSelect;
+export type SearchChunkRow = typeof searchChunks.$inferSelect;
