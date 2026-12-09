@@ -57,6 +57,11 @@ chunks for that field are deleted and rebuilt in the same transaction (so keywor
 at once). Vectors are computed after commit with a timeout; rows with `embedding IS NULL` are
 back-filled on the next search (FR-021). Deleting an application or user cascades.
 
+An application whose text fields are non-empty but which has no chunk rows for that field is
+treated as "not yet indexed". `GET /v1/search` builds its chunks (and their embeddings, when
+configured) before ranking, for at most 20 applications per request, oldest first. Migration `0003`
+creates the table empty and does not back-fill.
+
 ## Not persisted
 
 - **MCP server state**: none. Configuration comes from the environment; every call goes to the

@@ -84,20 +84,20 @@ the implementation that makes them pass.
 
 ## Phase 5: User Story 3 — Search with exact passages (P3, M3)
 
-- [ ] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/
+- [ ] T025 [US3] Enable pgvector in docker-compose (`pgvector/pgvector:pg17`), CI and Neon; migration 0003 with `search_chunks` in apps/api/drizzle/ (creates the table only; does not back-fill existing applications)
 - [ ] T026 [P] [US3] Unit tests for the chunker (exact offsets, ≤ 300 chars, sentence boundaries, 20,000-char input) in apps/api/test/unit/chunker.test.ts
-- [ ] T027 [P] [US3] Integration tests: keyword-only, fake-embedder hybrid, embedder failure → `semanticSkipped`, isolation, validation, freshness after edit in apps/api/test/integration/search.test.ts
-- [ ] T028 [US3] Chunker, `Embedder` interface (Ollama + fake), chunk rebuild in application create/update in apps/api/src/modules/search/
-- [ ] T029 [US3] `GET /v1/search` with RRF fusion and lazy back-fill in apps/api/src/modules/search/routes.ts
+- [ ] T027 [P] [US3] Integration tests: keyword-only, fake-embedder hybrid, embedder failure → `semanticSkipped`, isolation, validation, freshness after edit, a pre-existing application with no chunks is found after its first search, 429 after the per-minute limit, embedding budget exhausted → keyword only with `semanticSkipped`, in apps/api/test/integration/search.test.ts
+- [ ] T028 [US3] Chunker, `Embedder` interface (Ollama + fake), chunk rebuild in application create/update, `EMBED_DAILY_LIMIT` in apps/api/src/config.ts and .env.example, in apps/api/src/modules/search/
+- [ ] T029 [US3] `GET /v1/search` with RRF fusion, lazy back-fill of missing chunks and embeddings, route `config: { rateLimit: { max: 60, timeWindow: '1 minute' } }` and a database-stored daily embedding counter (like the AI quota), in apps/api/src/modules/search/routes.ts
 - [ ] T030 [US3] `search_job_posts` tool + tests in apps/mcp/
 
 ---
 
 ## Phase 6: User Story 4 — Evaluation (P4, M4)
 
-- [ ] T031 [US4] Invented demo dataset and query → expected-application pairs in apps/mcp/eval/data/
-- [ ] T032 [US4] Harness measuring latency, reliability, recall@5, MRR, groundedness and the access-control matrix; writes apps/mcp/eval/EVALUATION.md
-- [ ] T033 [US4] Link EVALUATION.md from the root README.md
+- [ ] T031 [US4] Invented demo dataset and query → expected-application pairs, including queries with no keyword overlap with their expected job description (only those distinguish semantic from keyword search), in apps/mcp/eval/data/
+- [ ] T032 [US4] Harness measuring latency, reliability, recall@5, MRR, groundedness and the access-control matrix; writes apps/mcp/eval/EVALUATION.md; entry point apps/mcp/eval/run.py with `--embedder ollama|none`, and when `ollama` is requested but unreachable it prints a clear error and marks the combined-search section "not measured"
+- [ ] T033 [US4] Link EVALUATION.md from the root README.md; its header says which run produced it
 
 ---
 

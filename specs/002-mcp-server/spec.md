@@ -248,6 +248,11 @@ the timeline; with a read token, confirm the same request is refused and nothing
 - **FR-021**: After a job description or notes are created or edited, search MUST reflect the new
   text within 60 seconds.
 - **FR-022**: Search MUST only ever consider the requesting user's applications.
+- **FR-022a**: Search and embedding calls MUST be limited per user: at most 60 searches per minute,
+  and at most `EMBED_DAILY_LIMIT` chunk embeddings per user per rolling 24 hours (default 2,000).
+  When the embedding budget is exhausted, keyword search still works and the response sets
+  `semanticSkipped: "embedding limit reached"`. Chunks left without a vector are filled in later,
+  within the budget.
 
 **Changing data (optional story)**
 
@@ -260,7 +265,10 @@ the timeline; with a read token, confirm the same request is refused and nothing
   and writes a report covering: p50/p95 response time per capability (at least 100 calls each);
   success rate under normal and fault conditions; recall@5 and mean reciprocal rank on at least 25
   benchmark queries, for keyword-only and combined search; the share of passages that are exact
-  excerpts; and a pass/fail line for each access-control case.
+  excerpts; and a pass/fail line for each access-control case. The report MUST state which
+  embedding model produced the combined-search figures. When no real embedding model is reachable,
+  the harness MUST still produce the keyword-only figures and MUST mark the combined-search
+  section "not measured", not fill it with fake-embedder results.
 - **FR-025**: Demo data MUST be invented for the purpose; it MUST NOT contain real job postings
   copied from job portals.
 
@@ -287,7 +295,8 @@ the timeline; with a read token, confirm the same request is refused and nothing
 - **SC-004**: 100% of search passages returned during the evaluation are exact excerpts of their
   source.
 - **SC-005**: With meaning-based matching on, the expected application appears in the top 5
-  results for at least 80% of benchmark queries; keyword-only results are reported beside it.
+  results for at least 80% of benchmark queries, measured with a real embedding model that the
+  report names; keyword-only results are reported beside it.
 - **SC-006**: When ApplyTrack is unreachable, 100% of capability calls return a clear error within
   15 seconds, and the MCP server never crashes or hangs.
 - **SC-007**: After a token is revoked, 0 requests made with it succeed.
