@@ -142,7 +142,10 @@ produces the report with every section filled in.
 3. **Given** the evaluation runs, **Then** it checks every returned passage against its source and
    reports the share that are exact excerpts.
 4. **Given** the access-control matrix (cross-user, read vs write, revoked, expired, missing
-   token), **When** the evaluation runs, **Then** each case is listed with pass or fail.
+   token), **When** the evaluation runs, **Then** each case is listed with pass or fail. The
+   expired-token case cannot be reproduced through the public API (it cannot move its clock), so
+   the report lists it as "not measured" and points to the API test that covers it
+   (`apps/api/test/integration/token-access.test.ts`).
 5. **Given** ApplyTrack is stopped or slowed during a fault run, **Then** the report lists how each
    capability failed and how long it took to fail.
 

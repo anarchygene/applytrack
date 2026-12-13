@@ -109,6 +109,7 @@ the implementation that makes them pass.
 - [X] T032b [US4] Retrieval quality: recall@5 and MRR for keyword-only and combined search; groundedness check that every passage equals the source slice, converting UTF-16 offsets (SC-004, SC-005); with `--embedder ollama` unreachable it prints a clear error and marks the combined-search section "not measured" in apps/mcp/eval/
 - [X] T032c [US4] Access-control matrix: cross-user, read versus write, revoked, expired, missing token, each listed pass/fail (SC-002, SC-007) in apps/mcp/eval/
 - [X] T032d [US4] Report writer: apps/mcp/eval/EVALUATION.md with every section filled and the embedding model named, or "not measured"
+- [X] T032e [US4] Latency and fault run also cover the three resources and the prompt, not only the tools (FR-024, every capability) in apps/mcp/eval/
 - [X] T033 [US4] Link EVALUATION.md from the root README.md; its header says which run produced it
 
 ---
