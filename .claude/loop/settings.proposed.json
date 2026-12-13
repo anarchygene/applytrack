@@ -1,0 +1,38 @@
+{
+  "_comment": "PROPOSED allowlist for /autopilot. Not active: copy to .claude/settings.json after review. Pushes are limited to the two approved branches; force-push, pushes to main, history rewrites and recursive deletes stay blocked.",
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push origin 002-mcp-search-eval)",
+      "Bash(git push -u origin 002-mcp-search-eval)",
+      "Bash(git push origin claude/laughing-lamport-4j6uhp)",
+      "Bash(git push -u origin claude/laughing-lamport-4j6uhp)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run openapi:*)",
+      "Bash(npm run db:generate:*)",
+      "Bash(npx vitest:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(uv run mypy:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run python -m scripts.gen_models:*)",
+      "Bash(pg_isready:*)",
+      "Bash(pg_ctlcluster 16 main start)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git rebase:*)",
+      "Bash(rm -rf:*)",
+      "Read(.env*)"
+    ]
+  }
+}

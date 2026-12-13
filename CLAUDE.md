@@ -20,6 +20,8 @@ Non-trivial changes follow Spec Kit: **specify → plan → tasks → implement*
   Anything beyond that goes through Spec Kit, and a fix that changes described behaviour also
   updates the spec. (The constitution has no such exception; this is a working convention.)
 - If code and spec disagree, stop and say so. Don't silently change either.
+- Long autonomous runs use `/autopilot` (`.claude/skills/autopilot/SKILL.md`); its state lives in
+  `.claude/loop/STATE.md` and a fresh session resumes from it.
 - Spec Kit's helper scripts are PowerShell (`.specify/scripts/powershell`, `script: ps`).
   The cloud environment installs `pwsh` in its setup script. If it is missing (for example on a
   machine without it), create the feature folder and branch by hand, following the `NNN-short-name`
