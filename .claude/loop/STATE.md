@@ -8,11 +8,11 @@ Read by `/autopilot` at the start of every iteration; updated and committed at t
   T032d, T033. Out of scope: T015, T034-T037.
 - **Branch:** `002-mcp-search-eval` (also allowed: `claude/laughing-lamport-4j6uhp`)
 - **Run started:** 2026-12-13 (supervised first run)
-- **Iteration:** 2 of 25 done (T032); next: T032a
+- **Iteration:** 3 of 25 done (T032a); next: T032b
 - **Compactions this run:** 0 of 2
 - **Attempts on current problem:** 0 of 3
 - **No-progress streak:** 0 of 2
-- **Status:** iteration 2 finished (T032); next iteration T032a
+- **Status:** iteration 3 finished (T032a); next iteration T032b
 
 ## Caps
 
@@ -45,6 +45,13 @@ more than 2 compactions or if the rate limit is not "allowed".
 - PR #3 (M3 search + T031 + loop files) is open against main; the user merges. M4 gets its own PR once T033 is done. Ask the user whether to watch PR #3.
 
 ## Log (newest first)
+
+- Iteration 3 (T032a): tests first (`tests/test_eval_performance.py`, 9 tests), then `eval/performance.py`
+  (nearest-rank p50/p95, `measure_latency` over 100 calls per read tool, `DelayProxy`, fault run with the
+  API stopped and slowed) and `eval/session.py`. Finding: the API rate-limits to 300 requests a minute
+  per client, so 500 calls in a burst get 429; the harness waits the limit out, repeats the call and
+  reports the pauses (not counted as latency). Latency test takes about 2 minutes (run it on its own).
+  MCP gate green (ruff, mypy, 49 + 9 tests). Next: T032b. T033 needs EVALUATION.md, so it follows T032d.
 
 - Iteration 2 (T032): tests first (`tests/test_eval_harness.py`, 8 tests), then `eval/` package:
   `dataset.py`, `seed.py` (registers a fresh account via the API, creates 40 applications, issues a

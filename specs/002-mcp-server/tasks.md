@@ -105,7 +105,7 @@ the implementation that makes them pass.
 
 - [X] T031 [US4] Invented demo dataset and query → expected-application pairs, including queries with no keyword overlap with their expected job description (only those distinguish semantic from keyword search), in apps/mcp/eval/data/
 - [X] T032 [US4] Harness skeleton: entry point apps/mcp/eval/run.py with `--embedder ollama|none`, `apps/mcp/eval/__init__.py`, seeding of a fresh demo account through the API, driving the MCP tools as an assistant would; add `eval` to ruff and mypy in apps/mcp/pyproject.toml
-- [ ] T032a [US4] Latency and reliability: p50/p95 per tool over at least 100 calls (SC-003); fault run with the API process stopped and with the API slowed by a delaying proxy, recording success rate, error clarity and time to fail (SC-006, at most 15 s) in apps/mcp/eval/
+- [X] T032a [US4] Latency and reliability: p50/p95 per tool over at least 100 calls (SC-003); fault run with the API process stopped and with the API slowed by a delaying proxy, recording success rate, error clarity and time to fail (SC-006, at most 15 s) in apps/mcp/eval/
 - [ ] T032b [US4] Retrieval quality: recall@5 and MRR for keyword-only and combined search; groundedness check that every passage equals the source slice, converting UTF-16 offsets (SC-004, SC-005); with `--embedder ollama` unreachable it prints a clear error and marks the combined-search section "not measured" in apps/mcp/eval/
 - [ ] T032c [US4] Access-control matrix: cross-user, read versus write, revoked, expired, missing token, each listed pass/fail (SC-002, SC-007) in apps/mcp/eval/
 - [ ] T032d [US4] Report writer: apps/mcp/eval/EVALUATION.md with every section filled and the embedding model named, or "not measured"
