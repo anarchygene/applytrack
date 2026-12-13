@@ -105,7 +105,7 @@ Prerequisites: Node.js ≥ 22.12 (24 LTS recommended) and Docker.
 ```bash
 npm install
 cp apps/api/.env.example apps/api/.env
-docker compose up -d db          # PostgreSQL 17 on localhost:5433 (dev + test databases)
+docker compose up -d db          # PostgreSQL 17 + pgvector on localhost:5433 (dev + test databases)
 npm run db:migrate
 npm run dev                      # API on :4000, dashboard on :5173 (proxied, same origin)
 ```
@@ -146,6 +146,10 @@ npm run lint && npm run typecheck && npm test
   10-token limit, and the access matrix (read vs write, session-only routes, cross-user,
   revoked and expired).
 - **MCP server** (`apps/mcp`): `cd apps/mcp; uv run pytest`. See [apps/mcp/README.md](apps/mcp/README.md).
+- **MCP evaluation**: [apps/mcp/eval/EVALUATION.md](apps/mcp/eval/EVALUATION.md) reports latency,
+  behaviour under faults, search quality, groundedness and the access-control matrix over invented
+  demo data. Its header names the commit and date of the run that produced it. Regenerate it with
+  `cd apps/mcp; uv run python -m eval.run` (see [Evaluation](apps/mcp/README.md#evaluation)).
 
 ### Testing by hand (Windows PowerShell)
 

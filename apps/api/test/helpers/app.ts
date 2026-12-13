@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { buildApp, type AppDeps } from '../../src/app.js';
 import { loadConfig, type Config } from '../../src/config.js';
 import { createDatabase, type Database } from '../../src/db/client.js';
+import type { Embedder } from '../../src/modules/search/embedder.js';
 import type { TailoringProvider } from '../../src/modules/tailoring/provider.js';
 import { TEST_DATABASE_URL } from './db-url.js';
 
@@ -16,6 +17,8 @@ export interface TestContext {
 
 export interface TestOptions {
   tailoring?: TailoringProvider | null;
+  /** `null` (default) leaves meaning-based search unconfigured, so only keyword search runs. */
+  embedder?: Embedder | null;
   config?: Partial<Record<keyof Config, string>>;
   rateLimit?: boolean;
   now?: Date;
@@ -42,6 +45,7 @@ export function useTestApp(options: TestOptions = {}): TestContext {
       db: ctx.database.db,
       pool: ctx.database.pool,
       tailoring: options.tailoring ?? null,
+      embedder: options.embedder ?? null,
       now: () => ctx.clock.now,
       rateLimitDisabled: !options.rateLimit,
     };
@@ -64,7 +68,7 @@ export function useTestApp(options: TestOptions = {}): TestContext {
 
 export async function resetDb({ db }: Database) {
   await db.execute(
-    sql`TRUNCATE users, sessions, personal_access_tokens, applications, stage_events, reminders, tailorings CASCADE`,
+    sql`TRUNCATE users, sessions, personal_access_tokens, applications, stage_events, reminders, tailorings, search_chunks, embedding_usage CASCADE`,
   );
 }
 
@@ -130,7 +134,8 @@ export async function createApplication(
     role: 'Backend Engineer',
     ...overrides,
   });
-  if (res.status !== 201) throw new Error(`create failed: ${res.status} ${JSON.stringify(res.body)}`);
+  if (res.status !== 201)
+    throw new Error(`create failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body as { id: string; stage: string; appliedOn: string | null } & Record<
     string,
     unknown

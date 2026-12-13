@@ -267,6 +267,72 @@ class Stats(BaseModel):
     by_source: Annotated[list[BySourceItem], Field(alias="bySource")]
 
 
+class FieldModel(StrEnum):
+    job_description = "job_description"
+    notes = "notes"
+
+
+class MatchedByEnum(StrEnum):
+    keyword = "keyword"
+    semantic = "semantic"
+
+
+class SearchPassage(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    field: FieldModel
+    start: Annotated[
+        int,
+        Field(
+            description="Inclusive offset into the source text, in UTF-16 code units",
+            ge=-9007199254740991,
+            le=9007199254740991,
+        ),
+    ]
+    end: Annotated[
+        int,
+        Field(
+            description="Exclusive offset, in UTF-16 code units", ge=-9007199254740991, le=9007199254740991
+        ),
+    ]
+    text: Annotated[str, Field(description="Exactly `source.slice(start, end)`, at most 300 characters")]
+    matched_by: Annotated[list[MatchedByEnum], Field(alias="matchedBy")]
+
+
+class SearchResult(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    application_id: Annotated[UUID, Field(alias="applicationId")]
+    company: str
+    role: str
+    stage: Stage
+    score: float
+    passages: Annotated[list[SearchPassage], Field(max_length=3)]
+
+
+class Mode(StrEnum):
+    keyword = "keyword"
+    semantic = "semantic"
+
+
+class SearchResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    query: str
+    modes: Annotated[list[Mode], Field(description="Matchers that ran; keyword always runs")]
+    semantic_skipped: Annotated[
+        str | None,
+        Field(
+            alias="semanticSkipped",
+            description="Why meaning-based matching was skipped, or null when it ran or is not configured",
+        ),
+    ]
+    results: list[SearchResult]
+
+
 class Scope(StrEnum):
     """
     `read`, or `write` which includes read

@@ -31,7 +31,13 @@ def text_of(result: CallToolResult) -> str:
 async def test_lists_capabilities(api_url: str, account: Account) -> None:
     async with connect(api_url, account.tokens["read"]) as mcp_client:
         tools = {tool.name: tool for tool in (await mcp_client.list_tools()).tools}
-        assert set(tools) == {"list_applications", "get_application", "list_reminders", "get_stats"}
+        assert set(tools) == {
+            "list_applications",
+            "get_application",
+            "list_reminders",
+            "get_stats",
+            "search_job_posts",
+        }
         for tool in tools.values():
             assert tool.annotations is not None
             assert tool.annotations.read_only_hint is True

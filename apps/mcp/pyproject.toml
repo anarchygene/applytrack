@@ -43,11 +43,12 @@ ignore = ["S101"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S603", "S607", "S105", "S106"]
 "scripts/**" = ["S603", "T201"]
+"eval/**" = ["S603"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "eval"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
@@ -55,3 +56,4 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+pythonpath = ["."]

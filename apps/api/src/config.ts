@@ -23,6 +23,11 @@ const envSchema = z.object({
   ANTHROPIC_MODEL: z.preprocess(emptyToUndefined, z.string().default('claude-opus-5-5')),
   AI_ALLOW_DEMO: booleanString,
   AI_DAILY_LIMIT: z.coerce.number().int().min(0).default(10),
+  /** Base URL of an Ollama server. Unset means meaning-based search is off and search is keyword-only. */
+  OLLAMA_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  EMBEDDING_MODEL: z.preprocess(emptyToUndefined, z.string().default('nomic-embed-text')),
+  /** Chunk embeddings (and query embeddings) one user may trigger per rolling 24 hours. */
+  EMBED_DAILY_LIMIT: z.coerce.number().int().min(0).default(2000),
   WEB_DIST_DIR: z.preprocess(emptyToUndefined, z.string().optional()),
   /** Apply pending migrations before listening (for hosts without a pre-deploy step). */
   MIGRATE_ON_START: booleanString,

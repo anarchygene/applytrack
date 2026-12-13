@@ -160,6 +160,23 @@ invalid, expired or revoked". Close window 3 to stop the Inspector.
 Claude Code as shown in [Connect an assistant](#connect-an-assistant). Then ask "Which of my
 applications have overdue follow-ups?" or run the `weekly_review` prompt.
 
+## Evaluation
+
+`eval/` holds a repeatable evaluation over invented demo data (40 applications, 33 queries). It
+starts its own API, seeds a new account through the public API, drives the MCP tools as an assistant
+would, and writes [eval/EVALUATION.md](eval/EVALUATION.md).
+
+```bash
+cd apps/mcp
+uv run python -m eval.run                      # keyword-only; needs DATABASE_URL (Postgres with pgvector)
+uv run python -m eval.run --embedder ollama    # adds meaning-based search (needs Ollama and nomic-embed-text)
+uv run python -m eval.run --smoke --output /tmp/smoke.md   # quick check of the harness itself
+```
+
+The full run takes about three minutes: the API allows 300 requests a minute, so the harness waits
+out its rate limit during the 500-call latency measurement. Without a reachable Ollama the combined
+search figures are reported as "not measured".
+
 ## Development
 
 ```powershell

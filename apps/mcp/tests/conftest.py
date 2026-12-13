@@ -27,6 +27,7 @@ from applytrack_mcp.client import ApplyTrackApi
 from applytrack_mcp.config import Settings
 from applytrack_mcp.logs import configure_logging
 from applytrack_mcp.server import build_server
+from eval.api_process import ApiProcess
 
 API_DIR = Path(__file__).resolve().parents[2] / "api"
 TEST_DATABASE_URL = os.environ.get(
@@ -63,6 +64,7 @@ def api_url() -> Iterator[str]:
         "DATABASE_URL": TEST_DATABASE_URL,
         "MIGRATE_ON_START": "true",
         "ANTHROPIC_API_KEY": "",
+        "OLLAMA_URL": "",  # keyword-only search; tests never call a real embedding model
         "WEB_DIST_DIR": "",
     }
     process = subprocess.Popen(
@@ -97,6 +99,14 @@ def api_url() -> Iterator[str]:
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
             process.kill()
+
+
+@pytest.fixture
+async def fresh_api() -> AsyncIterator[ApiProcess]:
+    """An API process of its own: the API allows 300 requests a minute per client, so a
+    measurement must not share that budget with other tests."""
+    async with ApiProcess(TEST_DATABASE_URL) as api:
+        yield api
 
 
 @dataclass

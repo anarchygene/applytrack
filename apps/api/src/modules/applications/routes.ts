@@ -18,6 +18,7 @@ import {
   stageChangeBody,
   stageEventSchema,
 } from './schemas.js';
+import { embedAfterSave } from '../search/indexing.js';
 import * as service from './service.js';
 
 export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -49,7 +50,9 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const row = await service.createApplication(db, currentUser(request), request.body, now());
+      const user = currentUser(request);
+      const row = await service.createApplication(db, user, request.body, now());
+      await embedAfterSave(app.deps, user.id, row.id);
       return reply.code(201).send(service.toApplicationDto(row));
     },
   );
@@ -82,10 +85,14 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: applicationSchema, ...errorResponses },
       },
     },
-    async (request) =>
-      service.toApplicationDto(
-        await service.updateApplication(db, currentUser(request), request.params.id, request.body),
-      ),
+    async (request) => {
+      const user = currentUser(request);
+      const row = await service.updateApplication(db, user, request.params.id, request.body);
+      if ('jobDescription' in request.body || 'notes' in request.body) {
+        await embedAfterSave(app.deps, user.id, row.id);
+      }
+      return service.toApplicationDto(row);
+    },
   );
 
   app.delete(

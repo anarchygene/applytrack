@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { createDatabase } from './db/client.js';
 import { runMigrations } from './db/migrate.js';
 import { startDemoCleanup } from './jobs/demo-cleanup.js';
+import { OllamaEmbedder } from './modules/search/embedder.js';
 import { ClaudeTailoringProvider } from './modules/tailoring/provider.js';
 
 const config = loadConfig();
@@ -16,11 +17,20 @@ const tailoring = config.ANTHROPIC_API_KEY
   ? new ClaudeTailoringProvider(config.ANTHROPIC_API_KEY, config.ANTHROPIC_MODEL)
   : null;
 
-const app = await buildApp({ config, db, pool, tailoring, now: () => new Date() });
+const embedder = config.OLLAMA_URL
+  ? new OllamaEmbedder(config.OLLAMA_URL, config.EMBEDDING_MODEL)
+  : null;
+
+const app = await buildApp({ config, db, pool, tailoring, embedder, now: () => new Date() });
 const stopCleanup = startDemoCleanup(app);
 
 app.log.info(
-  { aiEnabled: tailoring !== null, model: tailoring?.model, servingWeb: !!config.WEB_DIST_DIR },
+  {
+    aiEnabled: tailoring !== null,
+    model: tailoring?.model,
+    semanticSearch: embedder?.model ?? false,
+    servingWeb: !!config.WEB_DIST_DIR,
+  },
   'starting ApplyTrack API',
 );
 

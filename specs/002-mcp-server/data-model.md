@@ -1,6 +1,6 @@
 # Data Model: ApplyTrack MCP Server and Personal Access Tokens
 
-Adds two tables to the model in [001 data-model](../001-job-tracker-mvp/data-model.md). Existing
+Adds three tables to the model in [001 data-model](../001-job-tracker-mvp/data-model.md). Existing
 tables are unchanged.
 
 ## personal_access_tokens (M1)
@@ -45,8 +45,8 @@ createdAt, lastUsedAt, expiresAt`; revoked tokens are hidden. `token_hash` is ne
 | `user_id` | `uuid` FK → `users.id`, cascade | Denormalised for a direct per-user filter (FR-022) |
 | `application_id` | `uuid` FK → `applications.id`, cascade | |
 | `field` | enum (`job_description`, `notes`) | Source field |
-| `start_offset` | `integer` NOT NULL | Inclusive character offset into the source text |
-| `end_offset` | `integer` NOT NULL | Exclusive; `end_offset - start_offset` ≤ 300 |
+| `start_offset` | `integer` NOT NULL | Inclusive offset into the source text, counted in UTF-16 code units (what JavaScript `slice` uses) |
+| `end_offset` | `integer` NOT NULL | Exclusive, UTF-16 code units; `end_offset - start_offset` ≤ 300 |
 | `content` | `text` NOT NULL | Exactly `source.slice(start_offset, end_offset)` (FR-019) |
 | `tsv` | `tsvector` GENERATED ALWAYS AS `to_tsvector('english', content)` STORED | GIN index |
 | `embedding` | `vector(768)` NULL | Filled when an embedder is configured; HNSW cosine index |
@@ -56,6 +56,23 @@ createdAt, lastUsedAt, expiresAt`; revoked tokens are hidden. `token_hash` is ne
 chunks for that field are deleted and rebuilt in the same transaction (so keyword search is current
 at once). Vectors are computed after commit with a timeout; rows with `embedding IS NULL` are
 back-filled on the next search (FR-021). Deleting an application or user cascades.
+
+An application whose text fields are non-empty but which has no chunk rows for that field is
+treated as "not yet indexed". `GET /v1/search` builds its chunks (and their embeddings, when
+configured) before ranking, for at most 20 applications per request, oldest first. Migration `0003`
+creates the table empty and does not back-fill.
+
+## embedding_usage (M3)
+
+| Column | Type | Rules |
+|--------|------|-------|
+| `id` | `bigserial` PK | |
+| `user_id` | `uuid` FK → `users.id`, cascade | Owner of the budget |
+| `chunks` | `integer` NOT NULL | Embeddings charged by this batch (a search query counts as 1) |
+| `created_at` | `timestamptz` NOT NULL | Set from the application clock; usage is the sum over the last 24 hours |
+
+**Index**: `(user_id, created_at)`. The daily budget (`EMBED_DAILY_LIMIT`, FR-022a) is
+`EMBED_DAILY_LIMIT - sum(chunks)` over the rolling window, so it survives restarts.
 
 ## Not persisted
 

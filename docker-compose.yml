@@ -2,7 +2,7 @@
 # Creates two databases: applytrack (dev) and applytrack_test (integration tests).
 services:
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: applytrack
       POSTGRES_PASSWORD: applytrack

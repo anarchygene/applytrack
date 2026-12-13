@@ -1,0 +1,237 @@
+{
+  "invented": true,
+  "note": "kind=keyword: the words appear in the expected applications (expected lists every application that contains them). kind=semantic: the query shares no vocabulary with its expected application, so only meaning-based matching can find it.",
+  "queries": [
+    {
+      "query": "kubernetes",
+      "kind": "keyword",
+      "expected": [
+        "stormvale-sre"
+      ]
+    },
+    {
+      "query": "kafka",
+      "kind": "keyword",
+      "expected": [
+        "quillbright-data"
+      ]
+    },
+    {
+      "query": "swift",
+      "kind": "keyword",
+      "expected": [
+        "oakmere-ios"
+      ]
+    },
+    {
+      "query": "rust",
+      "kind": "keyword",
+      "expected": [
+        "galewood-rust"
+      ]
+    },
+    {
+      "query": "playwright",
+      "kind": "keyword",
+      "expected": [
+        "larkspur-qa"
+      ]
+    },
+    {
+      "query": "terraform",
+      "kind": "keyword",
+      "expected": [
+        "stormvale-sre"
+      ]
+    },
+    {
+      "query": "figma",
+      "kind": "keyword",
+      "expected": [
+        "ivywell-ux"
+      ]
+    },
+    {
+      "query": "pytorch",
+      "kind": "keyword",
+      "expected": [
+        "ferncroft-ml"
+      ]
+    },
+    {
+      "query": "fhir",
+      "kind": "keyword",
+      "expected": [
+        "cedarfold-health"
+      ]
+    },
+    {
+      "query": "mqtt",
+      "kind": "keyword",
+      "expected": [
+        "halcyon-iot"
+      ]
+    },
+    {
+      "query": "unity",
+      "kind": "keyword",
+      "expected": [
+        "dunmore-games"
+      ]
+    },
+    {
+      "query": "kotlin",
+      "kind": "keyword",
+      "expected": [
+        "emberlight-android"
+      ]
+    },
+    {
+      "query": "elasticsearch",
+      "kind": "keyword",
+      "expected": [
+        "fenwick-search"
+      ]
+    },
+    {
+      "query": "dbt",
+      "kind": "keyword",
+      "expected": [
+        "marlowe-bi"
+      ]
+    },
+    {
+      "query": "accessibility",
+      "kind": "keyword",
+      "expected": [
+        "emberlight-android"
+      ]
+    },
+    {
+      "query": "lecturer",
+      "kind": "keyword",
+      "expected": [
+        "harborlane-payments"
+      ]
+    },
+    {
+      "query": "websockets",
+      "kind": "keyword",
+      "expected": [
+        "ravensgate-chat"
+      ]
+    },
+    {
+      "query": "postgresql",
+      "kind": "keyword",
+      "expected": [
+        "saltmarsh-db"
+      ]
+    },
+    {
+      "query": "tracing",
+      "kind": "keyword",
+      "expected": [
+        "rookhaven-observability"
+      ]
+    },
+    {
+      "query": "moving information between systems on a schedule",
+      "kind": "semantic",
+      "expected": [
+        "beaconfield-etl"
+      ]
+    },
+    {
+      "query": "protecting accounts from scammers",
+      "kind": "semantic",
+      "expected": [
+        "thornbury-fraud"
+      ]
+    },
+    {
+      "query": "staying online as sudden surges of visitors arrive",
+      "kind": "semantic",
+      "expected": [
+        "stormvale-sre"
+      ]
+    },
+    {
+      "query": "making interfaces usable by people with disabilities",
+      "kind": "semantic",
+      "expected": [
+        "glasswing-ui"
+      ]
+    },
+    {
+      "query": "choosing quick paths for parcel carriers",
+      "kind": "semantic",
+      "expected": [
+        "quarrybank-geo"
+      ]
+    },
+    {
+      "query": "finding the cause of sluggish responses",
+      "kind": "semantic",
+      "expected": [
+        "rookhaven-observability"
+      ]
+    },
+    {
+      "query": "spotting disease in medical pictures",
+      "kind": "semantic",
+      "expected": [
+        "orrin-vision"
+      ]
+    },
+    {
+      "query": "sharing medical charts between clinics",
+      "kind": "semantic",
+      "expected": [
+        "cedarfold-health"
+      ]
+    },
+    {
+      "query": "reducing manual busywork for helpline staff",
+      "kind": "semantic",
+      "expected": [
+        "kestrelmoor-support"
+      ]
+    },
+    {
+      "query": "predicting how many items shops will need",
+      "kind": "semantic",
+      "expected": [
+        "ashgrove-supply"
+      ]
+    },
+    {
+      "query": "offering things people may enjoy",
+      "kind": "semantic",
+      "expected": [
+        "ferncroft-ml"
+      ]
+    },
+    {
+      "query": "shipping new versions without outages",
+      "kind": "semantic",
+      "expected": [
+        "pinecrest-devops"
+      ]
+    },
+    {
+      "query": "hands-on programming for tiny gadgets",
+      "kind": "semantic",
+      "expected": [
+        "copperfield-firmware"
+      ]
+    },
+    {
+      "query": "teaching software to understand written messages from clients",
+      "kind": "semantic",
+      "expected": [
+        "wrenford-nlp"
+      ]
+    }
+  ]
+}
