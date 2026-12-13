@@ -17,6 +17,9 @@ from types import TracebackType
 from typing import Any, Literal, Self
 from urllib.parse import urlsplit
 
+from mcp import Client
+from mcp.shared.exceptions import MCPError
+
 from eval.api_process import ApiProcess
 from eval.seed import DemoAccount
 from eval.session import connect, text_of
@@ -38,6 +41,25 @@ class Capability:
     name: str
     arguments: Callable[[DemoAccount, int], dict[str, Any]]
     """Arguments for the i-th call; varied so the API does not answer the same request every time."""
+    kind: Literal["tool", "resource", "prompt"] = "tool"
+    uri: Callable[[DemoAccount, int], str] | None = None
+    """For a resource: the URI to read."""
+
+
+async def invoke(client: Client, capability: Capability, demo: DemoAccount, i: int) -> tuple[bool, str]:
+    """Makes one call as an assistant would; returns whether it failed, and the text it got."""
+    if capability.kind == "tool":
+        result = await client.call_tool(capability.name.removeprefix("tool:"), capability.arguments(demo, i))
+        return result.is_error, text_of(result)
+    try:
+        if capability.kind == "resource":
+            assert capability.uri is not None
+            read = await client.read_resource(capability.uri(demo, i))
+            return False, " ".join(getattr(c, "text", "") or "" for c in read.contents)
+        prompt = await client.get_prompt(capability.name.removeprefix("prompt:"))
+        return False, str(prompt.messages)
+    except MCPError as exc:
+        return True, str(exc)
 
 
 def _application_id(demo: DemoAccount, i: int) -> str:
@@ -51,6 +73,15 @@ READ_CAPABILITIES: tuple[Capability, ...] = (
     Capability("list_reminders", lambda _demo, _i: {}),
     Capability("get_stats", lambda _demo, _i: {}),
     Capability("search_job_posts", lambda _demo, i: {"query": SEARCH_QUERIES[i % len(SEARCH_QUERIES)]}),
+    Capability("resource:resume", lambda _d, _i: {}, "resource", lambda _d, _i: "applytrack://resume"),
+    Capability("resource:stats", lambda _d, _i: {}, "resource", lambda _d, _i: "applytrack://stats"),
+    Capability(
+        "resource:application",
+        lambda _d, _i: {},
+        "resource",
+        lambda demo, i: f"applytrack://applications/{_application_id(demo, i)}",
+    ),
+    Capability("prompt:weekly_review", lambda _d, _i: {}, "prompt"),
 )
 
 
@@ -137,16 +168,16 @@ async def measure_latency(
             for i in range(calls_per_tool):
                 while True:
                     started = time.perf_counter()
-                    result = await client.call_tool(capability.name, capability.arguments(demo, i))
+                    failed, text = await invoke(client, capability, demo, i)
                     elapsed = time.perf_counter() - started
-                    wait = rate_limit_wait(text_of(result)) if result.is_error else None
+                    wait = rate_limit_wait(text) if failed else None
                     if wait is None:
                         break
                     # The API's own rate limit is not latency: wait it out and repeat the call.
                     pauses += 1
                     await asyncio.sleep(wait)
                 durations.append(elapsed)
-                failures += 1 if result.is_error else 0
+                failures += 1 if failed else 0
             results.append(
                 summarize(
                     capability.name,
@@ -229,6 +260,15 @@ class FaultOutcome:
     message: str
     clear_error: bool
     """An error result whose text says what is wrong (unreachable or no response) and shows no traceback."""
+    needs_api: bool = True
+    """False for the prompt, which is fixed text: it keeps working when ApplyTrack is down."""
+
+    @property
+    def as_expected(self) -> bool:
+        """SC-006: a call that needs ApplyTrack fails clearly and in time; one that does not still works."""
+        if not self.needs_api:
+            return self.succeeded and self.within_limit
+        return not self.succeeded and self.clear_error and self.within_limit
 
     @property
     def within_limit(self) -> bool:
@@ -248,8 +288,8 @@ async def _call_all(
         async def one(capability: Capability) -> FaultOutcome:
             started = time.perf_counter()
             try:
-                result = await asyncio.wait_for(
-                    client.call_tool(capability.name, capability.arguments(demo, 0)),
+                failed, message = await asyncio.wait_for(
+                    invoke(client, capability, demo, 0),
                     timeout=FAIL_WITHIN_SECONDS * 2,  # a hang is reported as a failure, not waited for
                 )
             except TimeoutError:
@@ -257,14 +297,14 @@ async def _call_all(
                     scenario, capability.name, False, time.perf_counter() - started, "hung", False
                 )
             seconds = time.perf_counter() - started
-            message = text_of(result)
             return FaultOutcome(
                 scenario,
                 capability.name,
-                not result.is_error,
+                not failed,
                 seconds,
                 message,
-                result.is_error and _is_clear(message),
+                failed and _is_clear(message),
+                needs_api=capability.kind != "prompt",
             )
 
         return list(await asyncio.gather(*(one(c) for c in READ_CAPABILITIES)))

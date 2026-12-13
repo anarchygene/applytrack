@@ -51,10 +51,11 @@ def test_rate_limit_errors_are_recognised_and_other_errors_are_not() -> None:
     assert rate_limit_wait("ApplyTrack is unreachable at 127.0.0.1:1.") is None
 
 
-def test_the_read_capabilities_cover_the_tools_and_resources_an_assistant_uses() -> None:
+def test_the_read_capabilities_cover_every_tool_resource_and_prompt() -> None:
     names = {c.name for c in READ_CAPABILITIES}
-    expected = {"list_applications", "get_application", "list_reminders", "get_stats", "search_job_posts"}
-    assert expected <= names
+    tools = {"list_applications", "get_application", "list_reminders", "get_stats", "search_job_posts"}
+    others = {"resource:resume", "resource:stats", "resource:application", "prompt:weekly_review"}
+    assert tools | others == names  # FR-024: every capability, not only the tools
 
 
 async def test_latency_is_measured_per_tool_over_at_least_100_calls(fresh_api: ApiProcess) -> None:
@@ -98,11 +99,13 @@ async def test_fault_run_with_a_slow_api_fails_clearly_within_the_limit(fresh_ap
     assert {o.tool for o in outcomes} == {c.name for c in READ_CAPABILITIES}
     for outcome in outcomes:
         assert outcome.scenario == "slow"
-        assert outcome.succeeded is False
-        assert outcome.clear_error is True, outcome.message
-        assert "did not respond" in outcome.message
-        assert 0.9 <= outcome.seconds < 4.0  # failed at the timeout, not after the delay
-        assert outcome.within_limit is True
+        assert outcome.as_expected, outcome
+        if outcome.needs_api:
+            assert outcome.clear_error is True, outcome.message
+            assert "did not respond" in outcome.message
+            assert 0.9 <= outcome.seconds < 4.0  # failed at the timeout, not after the delay
+    prompt = next(o for o in outcomes if o.tool == "prompt:weekly_review")
+    assert prompt.succeeded  # fixed text: it needs no ApplyTrack
 
 
 async def test_fault_run_with_the_api_stopped_fails_clearly_and_quickly() -> None:
@@ -118,8 +121,7 @@ async def test_fault_run_with_the_api_stopped_fails_clearly_and_quickly() -> Non
     assert len(outcomes) == len(READ_CAPABILITIES)
     for outcome in outcomes:
         assert outcome.scenario == "stopped"
-        assert outcome.succeeded is False
-        assert outcome.clear_error is True, outcome.message
-        assert "unreachable" in outcome.message
-        assert outcome.seconds < 2.0
-        assert outcome.within_limit is True
+        assert outcome.as_expected, outcome
+        if outcome.needs_api:
+            assert "unreachable" in outcome.message
+            assert outcome.seconds < 2.0

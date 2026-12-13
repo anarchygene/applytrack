@@ -44,7 +44,7 @@ def _verdict(ok: bool) -> str:
 
 def _latency_table(rows: Sequence[ToolLatency], target_seconds: float) -> list[str]:
     lines = [
-        f"| Tool | Calls | Failed | p50 | p95 | Under {target_seconds:g} s | Rate-limit pauses | "
+        f"| Capability | Calls | Failed | p50 | p95 | Under {target_seconds:g} s | Rate-limit pauses | "
         f"Target ({_pct(LATENCY_TARGET_SHARE)} under {target_seconds:g} s) |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -111,7 +111,7 @@ def render_report(
     out += ["## Reliability under faults (SC-006)", ""]
     if faults:
         out += [
-            "| Tool | Scenario | Succeeded | Seconds to fail | Clear error | "
+            "| Capability | Scenario | Succeeded | Seconds | Clear error | "
             f"Within {FAIL_WITHIN_SECONDS:g} s |",
             "|---|---|---|---|---|---|",
         ]
@@ -120,10 +120,15 @@ def render_report(
                 f"| {f.tool} | {f.scenario} | {'yes' if f.succeeded else 'no'} | {f.seconds:.2f} | "
                 f"{'yes' if f.clear_error else 'no'} | {'yes' if f.within_limit else 'no'} |"
             )
-        ok = all(f.clear_error and f.within_limit and not f.succeeded for f in faults)
+        ok = all(f.as_expected for f in faults)
         out += [
             "",
             f"SC-006 (clear error within {FAIL_WITHIN_SECONDS:g} s, no crash or hang): **{_verdict(ok)}**",
+        ]
+        out += [
+            "",
+            "The weekly-review prompt is fixed text, so it keeps working when ApplyTrack is down; "
+            "every other capability must fail with a clear message.",
         ]
         sample = next((f.message for f in faults if f.scenario == "stopped"), None)
         if sample:
