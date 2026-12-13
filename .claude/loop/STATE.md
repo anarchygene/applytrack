@@ -8,11 +8,11 @@ Read by `/autopilot` at the start of every iteration; updated and committed at t
   T032d, T033. Out of scope: T015, T034-T037.
 - **Branch:** `002-mcp-search-eval` (also allowed: `claude/laughing-lamport-4j6uhp`)
 - **Run started:** 2026-12-13 (supervised first run)
-- **Iteration:** 1 of 25 done (T031, supervised); next: T032
+- **Iteration:** 2 of 25 done (T032); next: T032a
 - **Compactions this run:** 0 of 2
 - **Attempts on current problem:** 0 of 3
 - **No-progress streak:** 0 of 2
-- **Status:** iteration 1 finished, waiting for the user to review before iteration 2 (T032)
+- **Status:** iteration 2 finished (T032); next iteration T032a
 
 ## Caps
 
@@ -42,10 +42,18 @@ more than 2 compactions or if the rate limit is not "allowed".
   be calibrated with a real model.
 - Local Docker users may need `docker compose down -v` once after the image change (mention in
   README at T037).
-- PR plan: one PR for M3 search (ready once the fresh-session pgvector check passes), one for M4.
+- PR #3 (M3 search + T031 + loop files) is open against main; the user merges. M4 gets its own PR once T033 is done. Ask the user whether to watch PR #3.
 
 ## Log (newest first)
 
+- Iteration 2 (T032): tests first (`tests/test_eval_harness.py`, 8 tests), then `eval/` package:
+  `dataset.py`, `seed.py` (registers a fresh account via the API, creates 40 applications, issues a
+  read token), `api_process.py` (starts, stops and restarts the API child process, for the fault
+  run), `run.py` (`--embedder ollama|none`, `--api-url`, `--database-url`, `--ollama-url`; an
+  unreachable Ollama prints a clear error and continues keyword-only). Added `eval` to mypy,
+  `pythonpath = ["."]` to pytest and an S603 ignore for `eval/**` in ruff. MCP gate: 49 tests,
+  ruff, mypy green. Postgres had stopped again between iterations: always run `pg_isready` and
+  `pg_ctlcluster 16 main start` first.
 - Iteration 1 (T031): wrote tests first (`apps/mcp/tests/test_eval_data.py`), then generated 40 invented
   applications and 33 queries (19 keyword, 14 semantic with no shared vocabulary) into
   `apps/mcp/eval/data/`. MCP gate green (41 tests, ruff, mypy). Observation: Postgres was stopped
