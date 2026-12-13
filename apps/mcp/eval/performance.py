@@ -119,13 +119,18 @@ async def measure_latency(
     *,
     calls_per_tool: int = MIN_CALLS_PER_TOOL,
     target_seconds: float = LATENCY_TARGET_SECONDS,
+    capabilities: Sequence[Capability] = READ_CAPABILITIES,
+    min_calls: int = MIN_CALLS_PER_TOOL,
 ) -> list[ToolLatency]:
-    """Calls every read tool `calls_per_tool` times, one call at a time, and times each call."""
-    if calls_per_tool < MIN_CALLS_PER_TOOL:
-        raise ValueError(f"SC-003 needs at least {MIN_CALLS_PER_TOOL} calls per tool, got {calls_per_tool}")
+    """Calls each capability `calls_per_tool` times, one call at a time, and times each call.
+
+    `min_calls` is lowered only by a smoke run, which the report labels as such.
+    """
+    if calls_per_tool < min_calls:
+        raise ValueError(f"SC-003 needs at least {min_calls} calls per tool, got {calls_per_tool}")
     results: list[ToolLatency] = []
     async with connect(demo.api_url, demo.read_token) as client:
-        for capability in READ_CAPABILITIES:
+        for capability in capabilities:
             durations: list[float] = []
             failures = 0
             pauses = 0
