@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import httpx
 
 from applytrack_mcp.config import ConfigError, load_settings
-from eval.seed import DEMO_PASSWORD, DemoAccount
+from eval.seed import DEMO_PASSWORD, DemoAccount, send
 from eval.session import connect, text_of
 
 CASE_NAMES = (
@@ -58,9 +58,11 @@ def summarize_cases(cases: list[AccessCase]) -> AccessSummary:
 
 async def _register(api_url: str, name: str) -> tuple[str, str]:
     async with httpx.AsyncClient(base_url=api_url, timeout=30) as http:
-        response = await http.post(
+        response = await send(
+            http,
+            "POST",
             "/v1/auth/register",
-            json={
+            {
                 "email": f"eval-{uuid.uuid4().hex[:12]}@example.com",
                 "name": name,
                 "password": DEMO_PASSWORD,
@@ -76,7 +78,7 @@ async def _issue(api_url: str, session: str, name: str, scope: str) -> tuple[str
     async with httpx.AsyncClient(
         base_url=api_url, timeout=30, headers={"authorization": f"Bearer {session}"}
     ) as http:
-        response = await http.post("/v1/tokens", json={"name": name, "scope": scope})
+        response = await send(http, "POST", "/v1/tokens", {"name": name, "scope": scope})
         response.raise_for_status()
         body = response.json()
         return str(body["token"]), str(body["id"])
@@ -92,9 +94,11 @@ async def run_access_matrix(demo: DemoAccount) -> list[AccessCase]:
     async with httpx.AsyncClient(
         base_url=api_url, timeout=30, headers={"authorization": f"Bearer {bob_session}"}
     ) as http:
-        created = await http.post(
+        created = await send(
+            http,
+            "POST",
             "/v1/applications",
-            json={"company": "Other User Co", "role": "Hidden", "jobDescription": f"A {HIDDEN_WORD} role."},
+            {"company": "Other User Co", "role": "Hidden", "jobDescription": f"A {HIDDEN_WORD} role."},
         )
         created.raise_for_status()
         bob_application = str(created.json()["id"])
@@ -123,7 +127,7 @@ async def run_access_matrix(demo: DemoAccount) -> list[AccessCase]:
     async with httpx.AsyncClient(
         base_url=api_url, timeout=30, headers={"authorization": f"Bearer {demo.read_token}"}
     ) as http:
-        attempt = await http.post("/v1/applications", json={"company": "X", "role": "Y"})
+        attempt = await send(http, "POST", "/v1/applications", {"company": "X", "role": "Y"})
     async with connect(api_url, demo.read_token) as client:
         tools = (await client.list_tools()).tools
     read_only = all(t.annotations is not None and t.annotations.read_only_hint is True for t in tools)
@@ -153,7 +157,7 @@ async def run_access_matrix(demo: DemoAccount) -> list[AccessCase]:
         async with httpx.AsyncClient(
             base_url=api_url, timeout=30, headers={"authorization": f"Bearer {demo.session}"}
         ) as http:
-            (await http.delete(f"/v1/tokens/{token_id}")).raise_for_status()
+            (await send(http, "DELETE", f"/v1/tokens/{token_id}")).raise_for_status()
         after = [await client.call_tool("get_stats", {}) for _ in range(CALLS_AFTER_REVOCATION)]
     succeeded = sum(1 for r in after if not r.is_error)
     clear = all("invalid, expired or revoked" in text_of(r) for r in after)
@@ -186,7 +190,7 @@ async def run_access_matrix(demo: DemoAccount) -> list[AccessCase]:
     except ConfigError as exc:
         refused_to_start = "APPLYTRACK_TOKEN" in str(exc)
     async with httpx.AsyncClient(base_url=api_url, timeout=30) as http:
-        anonymous = await http.get("/v1/applications")
+        anonymous = await send(http, "GET", "/v1/applications")
     ok = refused_to_start and anonymous.status_code == 401
     cases.append(
         AccessCase(

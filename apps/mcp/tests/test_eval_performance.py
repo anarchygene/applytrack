@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from collections.abc import AsyncIterator
 
 import httpx
 import pytest
@@ -56,14 +55,6 @@ def test_the_read_capabilities_cover_the_tools_and_resources_an_assistant_uses()
     names = {c.name for c in READ_CAPABILITIES}
     expected = {"list_applications", "get_application", "list_reminders", "get_stats", "search_job_posts"}
     assert expected <= names
-
-
-@pytest.fixture
-async def fresh_api() -> AsyncIterator[ApiProcess]:
-    """An API process of its own: the API allows 300 requests a minute per client, so a
-    measurement must not share that budget with other tests."""
-    async with ApiProcess(TEST_DATABASE_URL) as api:
-        yield api
 
 
 async def test_latency_is_measured_per_tool_over_at_least_100_calls(fresh_api: ApiProcess) -> None:
