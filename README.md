@@ -146,6 +146,10 @@ npm run lint && npm run typecheck && npm test
   10-token limit, and the access matrix (read vs write, session-only routes, cross-user,
   revoked and expired).
 - **MCP server** (`apps/mcp`): `cd apps/mcp; uv run pytest`. See [apps/mcp/README.md](apps/mcp/README.md).
+- **MCP evaluation**: [apps/mcp/eval/EVALUATION.md](apps/mcp/eval/EVALUATION.md) reports latency,
+  behaviour under faults, search quality, groundedness and the access-control matrix over invented
+  demo data. Its header names the commit and date of the run that produced it. Regenerate it with
+  `cd apps/mcp; uv run python -m eval.run` (see [Evaluation](apps/mcp/README.md#evaluation)).
 
 ### Testing by hand (Windows PowerShell)
 

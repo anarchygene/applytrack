@@ -108,8 +108,8 @@ the implementation that makes them pass.
 - [X] T032a [US4] Latency and reliability: p50/p95 per tool over at least 100 calls (SC-003); fault run with the API process stopped and with the API slowed by a delaying proxy, recording success rate, error clarity and time to fail (SC-006, at most 15 s) in apps/mcp/eval/
 - [X] T032b [US4] Retrieval quality: recall@5 and MRR for keyword-only and combined search; groundedness check that every passage equals the source slice, converting UTF-16 offsets (SC-004, SC-005); with `--embedder ollama` unreachable it prints a clear error and marks the combined-search section "not measured" in apps/mcp/eval/
 - [X] T032c [US4] Access-control matrix: cross-user, read versus write, revoked, expired, missing token, each listed pass/fail (SC-002, SC-007) in apps/mcp/eval/
-- [ ] T032d [US4] Report writer: apps/mcp/eval/EVALUATION.md with every section filled and the embedding model named, or "not measured"
-- [ ] T033 [US4] Link EVALUATION.md from the root README.md; its header says which run produced it
+- [X] T032d [US4] Report writer: apps/mcp/eval/EVALUATION.md with every section filled and the embedding model named, or "not measured"
+- [X] T033 [US4] Link EVALUATION.md from the root README.md; its header says which run produced it
 
 ---
 

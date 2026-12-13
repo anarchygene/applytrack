@@ -8,11 +8,11 @@ Read by `/autopilot` at the start of every iteration; updated and committed at t
   T032d, T033. Out of scope: T015, T034-T037.
 - **Branch:** `002-mcp-search-eval` (also allowed: `claude/laughing-lamport-4j6uhp`)
 - **Run started:** 2026-12-13 (supervised first run)
-- **Iteration:** 3 of 25 done (T032a); next: T032b
+- **Iteration:** 7 of 25 done (T032d, T033); scope complete, final checks
 - **Compactions this run:** 0 of 2
 - **Attempts on current problem:** 0 of 3
 - **No-progress streak:** 0 of 2
-- **Status:** iteration 3 finished (T032a); next iteration T032b
+- **Status:** T032b, T032c, T032d, T033 done; real evaluation run written to apps/mcp/eval/EVALUATION.md
 
 ## Caps
 
@@ -45,6 +45,12 @@ more than 2 compactions or if the rate limit is not "allowed".
 - PR #3 (M3 search + T031 + loop files) is open against main; the user merges. M4 gets its own PR once T033 is done. Ask the user whether to watch PR #3.
 
 ## Log (newest first)
+
+- Iterations 4-7 (T032b, T032c, T032d, T033): retrieval (recall@5, MRR, UTF-16 groundedness), access matrix
+  (expired token reported "not measured": the public API cannot move its clock), report writer, `--smoke`
+  and `--output` options, README links. Real run: SC-003, SC-004, SC-006, SC-007 pass; keyword recall@5 58%
+  overall (100% keyword queries, 0% semantic); combined search not measured (no Ollama). CI fix: seeding now
+  waits out the API's 429 (CI shares one API across tests and exceeded 300 requests a minute).
 
 - Iteration 3 (T032a): tests first (`tests/test_eval_performance.py`, 9 tests), then `eval/performance.py`
   (nearest-rank p50/p95, `measure_latency` over 100 calls per read tool, `DelayProxy`, fault run with the
