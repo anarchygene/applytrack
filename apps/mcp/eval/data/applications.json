@@ -1,0 +1,287 @@
+{
+  "invented": true,
+  "note": "Every company, role and description here was written for this evaluation. Nothing is copied from a job portal (FR-025).",
+  "applications": [
+    {
+      "key": "quillbright-data",
+      "company": "Quillbright Analytics",
+      "role": "Data Platform Intern",
+      "stage": "applied",
+      "jobDescription": "Build streaming pipelines on Kafka and Python that carry clickstream events to analysts within seconds. You will tune consumer groups, add schema checks and write alerts for lag. Experience with distributed systems is a plus, and you will present your work to the whole team at the end of the term. The team is small and friendly, with a standing Wednesday lunch where interns demo whatever they broke that week. Mentors set weekly goals together with you, and the final month is reserved for a project you choose yourself. We care about clear writing in pull requests, so expect feedback on explanations as well as code."
+    },
+    {
+      "key": "harborlane-payments",
+      "company": "Harborlane Pay",
+      "role": "Backend Engineer Intern",
+      "stage": "screening",
+      "jobDescription": "Own parts of a payments API written in Java with Spring. Work includes idempotent charge endpoints, retry policies and nightly reports for the finance team. You will write integration tests against a real database and review code with a mentor every day. Our engineers rotate through support duty so everyone understands how customers experience a failed charge. Expect a structured onboarding fortnight, regular design discussions and a budget for books and conference talks. Interns typically ship two small features and one larger improvement before the term ends.",
+      "notes": "Referred by a lecturer who worked there."
+    },
+    {
+      "key": "stormvale-sre",
+      "company": "Stormvale Hosting",
+      "role": "Site Reliability Intern",
+      "stage": "wishlist",
+      "jobDescription": "Keep our public website available when traffic spikes. Day to day you will adjust autoscaling rules for Kubernetes clusters, write Terraform modules, run load tests and shadow the weekly on-call rotation. You will write runbooks that a sleepy engineer can follow at three in the morning. Stormvale values calm, written communication during incidents, and every outage ends with a blameless review that interns are encouraged to lead. You will receive a mentor from the infrastructure group, a monthly learning day and a modest cloud budget for experiments of your own design."
+    },
+    {
+      "key": "ferncroft-ml",
+      "company": "Ferncroft Retail Labs",
+      "role": "Machine Learning Intern",
+      "stage": "applied",
+      "jobDescription": "Train recommendation models in PyTorch that suggest next purchases to shoppers. You will build offline evaluation, run experiments with real traffic and explain why a model changed its ranking. Comfort with linear algebra and honest skepticism about metrics will help. Researchers and engineers sit together, and interns join the reading group on Tuesdays where a paper is dissected line by line. You will receive access to a shared compute cluster, a dedicated mentor and a clear expectation that negative results are written up as carefully as successes."
+    },
+    {
+      "key": "glasswing-ui",
+      "company": "Glasswing Software",
+      "role": "Frontend Engineer Intern",
+      "stage": "interviewing",
+      "jobDescription": "Maintain a React component library used by six product teams. The focus is keyboard navigation, colour contrast and screen reader labels so that every widget works for everybody. You will use Storybook, TypeScript and visual regression tests, and pair with designers on Thursdays. The design systems group runs open office hours and publishes its decisions in a public handbook. Interns present a short talk to all product teams in the final week, and strong performers are considered for a part-time role during their remaining studies."
+    },
+    {
+      "key": "oakmere-ios",
+      "company": "Oakmere Outdoors",
+      "role": "iOS Developer Intern",
+      "stage": "applied",
+      "jobDescription": "Ship features in our Swift app for tracking running routes. Expect SwiftUI screens, background location, offline sync and App Store releases. You will pair with a designer every week and help the team decide what to leave out."
+    },
+    {
+      "key": "ironquay-sec",
+      "company": "Ironquay Systems",
+      "role": "Security Engineer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Perform threat modelling for new services, review pull requests for injection and authentication flaws, and run penetration tests against staging. You will write findings so that developers can fix them in an afternoon, and follow up until they do."
+    },
+    {
+      "key": "beaconfield-etl",
+      "company": "Beaconfield Commerce",
+      "role": "Data Engineer Intern",
+      "stage": "applied",
+      "jobDescription": "Maintain nightly jobs that copy orders from the operational databases into the analytics store. You will fix failed loads, add row-count checks and document what each column means for the analysts who rely on them."
+    },
+    {
+      "key": "pinecrest-devops",
+      "company": "Pinecrest Cloud",
+      "role": "DevOps Intern",
+      "stage": "rejected",
+      "jobDescription": "Speed up our build and release process. You will maintain GitHub Actions workflows, cache dependencies, add automatic rollbacks and keep deploys boring. A habit of measuring before optimising is expected."
+    },
+    {
+      "key": "larkspur-qa",
+      "company": "Larkspur Interactive",
+      "role": "QA Automation Intern",
+      "stage": "wishlist",
+      "jobDescription": "Write end-to-end browser tests with Playwright, triage flaky failures and teach developers to test their own changes. A tidy mind and curiosity about edge cases matter more than prior experience."
+    },
+    {
+      "key": "tidewater-serverless",
+      "company": "Tidewater Digital",
+      "role": "Cloud Engineer Intern",
+      "stage": "applied",
+      "jobDescription": "Build event-driven services on AWS Lambda and DynamoDB. Cost awareness is part of the job: you will chart spend per feature and propose savings each month."
+    },
+    {
+      "key": "copperfield-firmware",
+      "company": "Copperfield Devices",
+      "role": "Embedded Software Intern",
+      "stage": "screening",
+      "jobDescription": "Write C firmware for battery-powered soil sensors. Work covers tasks under a real-time operating system, low-power modes, and bring-up on prototype boards with an oscilloscope on the desk."
+    },
+    {
+      "key": "wrenford-nlp",
+      "company": "Wrenford Language Systems",
+      "role": "NLP Intern",
+      "stage": "applied",
+      "jobDescription": "Fine-tune language models to sort customer emails by topic and urgency. You will label tricky examples, measure precision and recall, and keep a log of the mistakes the model makes so the team can learn from them."
+    },
+    {
+      "key": "saltmarsh-db",
+      "company": "Saltmarsh Data",
+      "role": "Database Engineer Intern",
+      "stage": "interviewing",
+      "jobDescription": "Make PostgreSQL faster. You will read query plans, design indexes, partition large tables and explain to teams why a missing index hurts. Occasional migrations happen during quiet hours. Saltmarsh engineers publish a monthly internal newsletter about interesting slowdowns and how they were solved, and interns are expected to contribute at least one entry. You will work alongside a senior mentor, attend capacity planning meetings and own a small tooling project from first sketch to adoption."
+    },
+    {
+      "key": "emberlight-android",
+      "company": "Emberlight Apps",
+      "role": "Android Developer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Build Kotlin screens for a meal-planning app, including Jetpack Compose layouts, offline caching and accessibility checks on low-end phones."
+    },
+    {
+      "key": "quarrybank-geo",
+      "company": "Quarrybank Mapping",
+      "role": "GIS Developer Intern",
+      "stage": "applied",
+      "jobDescription": "Turn raw map data into route suggestions for delivery drivers. You will work with road networks, coordinates and travel-time estimates, and show the results on interactive maps."
+    },
+    {
+      "key": "maplewick-shop",
+      "company": "Maplewick Market",
+      "role": "Full-stack Engineer Intern",
+      "stage": "screening",
+      "jobDescription": "Improve checkout for an online shop: carts, discount codes, stock counts and order emails. TypeScript from the browser to the database, and plenty of customer feedback to read each morning."
+    },
+    {
+      "key": "rookhaven-observability",
+      "company": "Rookhaven Cloud",
+      "role": "Observability Intern",
+      "stage": "applied",
+      "jobDescription": "Add tracing, metrics and dashboards so engineers can see why a call was slow. You will tune alert thresholds to cut noisy pages and write a short guide for engineers joining the rotation."
+    },
+    {
+      "key": "bluebarrow-video",
+      "company": "Bluebarrow Media",
+      "role": "Streaming Engineer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Work on video delivery: transcoding queues, adaptive bitrate ladders and edge caching. You will measure start-up delay and buffering across devices and countries and propose fixes."
+    },
+    {
+      "key": "thornbury-fraud",
+      "company": "Thornbury Bank",
+      "role": "Risk Analytics Intern",
+      "stage": "applied",
+      "jobDescription": "Detect suspicious card activity with rules and statistical models. You will investigate flagged cases, tune thresholds so genuine purchases keep flowing and report the false alarms each week."
+    },
+    {
+      "key": "halcyon-iot",
+      "company": "Halcyon Facilities",
+      "role": "IoT Platform Intern",
+      "stage": "applied",
+      "jobDescription": "Collect readings from thousands of sensors over MQTT, store them as time series and show live status boards to building managers."
+    },
+    {
+      "key": "dunmore-games",
+      "company": "Dunmore Studios",
+      "role": "Gameplay Programmer Intern",
+      "stage": "screening",
+      "jobDescription": "Prototype character abilities and level mechanics in Unity with C#. Playtests happen every Friday; you will turn player complaints into tuning changes by Monday."
+    },
+    {
+      "key": "fairhaven-ar",
+      "company": "Fairhaven Reality",
+      "role": "Graphics Engineer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Render 3D scenes for augmented reality glasses at ninety frames per second. Shaders, mesh optimisation and measuring GPU time per frame fill most days."
+    },
+    {
+      "key": "cedarfold-health",
+      "company": "Cedarfold Care",
+      "role": "Health Informatics Intern",
+      "stage": "applied",
+      "jobDescription": "Exchange patient information between hospital systems using HL7 and FHIR. You will map fields, validate messages and protect privacy while testing with synthetic patients."
+    },
+    {
+      "key": "ravensgate-chat",
+      "company": "Ravensgate Messaging",
+      "role": "Real-time Systems Intern",
+      "stage": "interviewing",
+      "jobDescription": "Build a chat service with WebSockets in Go: presence, typing indicators and delivery guarantees. You will load-test with a hundred thousand simulated users and graph what breaks first. The messaging group holds a friendly game day each quarter where teams try to break each other's services. Interns pair with a different engineer each fortnight, rotate through the performance lab and finish with a demonstration to the leadership group."
+    },
+    {
+      "key": "kestrelmoor-support",
+      "company": "Kestrelmoor Services",
+      "role": "Support Tools Intern",
+      "stage": "applied",
+      "jobDescription": "Automate repetitive work for the customer care team: ticket routing, canned replies and weekly reports on response times. You will interview agents to find what annoys them most."
+    },
+    {
+      "key": "nightjar-robotics",
+      "company": "Nightjar Robotics",
+      "role": "Robotics Software Intern",
+      "stage": "screening",
+      "jobDescription": "Make warehouse robots navigate crowded aisles using ROS. Sensor fusion, obstacle avoidance and simulation come before every field test."
+    },
+    {
+      "key": "linnet-learning",
+      "company": "Linnet Education",
+      "role": "EdTech Developer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Build quiz and progress features for a learning platform used by secondary schools. Teachers ask for simple tools; students ask for fast ones."
+    },
+    {
+      "key": "marlowe-bi",
+      "company": "Marlowe Insights",
+      "role": "Analytics Engineer Intern",
+      "stage": "applied",
+      "jobDescription": "Model business metrics in SQL with dbt, test them, and publish dashboards that executives trust. Ask questions until the definition of an active customer is unambiguous. Analysts, engineers and business leads share one open-plan floor, and interns attend the Monday metrics review to hear how decisions are made. Your mentor will help you plan a portfolio project, and the team keeps a reading list of books on statistics and communication."
+    },
+    {
+      "key": "orrin-vision",
+      "company": "Orrin Diagnostics",
+      "role": "Computer Vision Intern",
+      "stage": "interviewing",
+      "jobDescription": "Detect tumours in scan images with convolutional networks. Expect careful data handling, feedback sessions with radiologists and honest reporting of where the model fails. Orrin runs a quiet, careful culture because mistakes here can affect real people. Interns receive training in data governance, join weekly case reviews with clinicians and are supported to attend one academic workshop. Writing a short methods note about your own experiment is part of the deliverables."
+    },
+    {
+      "key": "vantyr-soc",
+      "company": "Vantyr Defence",
+      "role": "Detection Engineer Intern",
+      "stage": "applied",
+      "jobDescription": "Write detection rules for a security operations centre and hunt through log data for attackers. You will triage alerts, document playbooks and tune rules to cut noise."
+    },
+    {
+      "key": "cobbleton-platform",
+      "company": "Cobbleton Engineering",
+      "role": "Platform Engineer Intern",
+      "stage": "wishlist",
+      "jobDescription": "Improve an internal developer portal: project templates, self-service environments and documentation search. Developers are your customers, so interview them early and often."
+    },
+    {
+      "key": "fenwick-search",
+      "company": "Fenwick Discovery",
+      "role": "Search Engineer Intern",
+      "stage": "applied",
+      "jobDescription": "Improve result ranking in a product search built on Elasticsearch: analyzers, synonyms, relevance judgments and query logs. Every change must be explained with measurements. Fenwick holds fortnightly relevance clinics where anyone may bring a puzzling result for the group to examine. Interns choose between a ranking project and an infrastructure project in their second week, and are paired with a mentor who reviews every change before it ships."
+    },
+    {
+      "key": "galewood-rust",
+      "company": "Galewood Infrastructure",
+      "role": "Systems Programmer Intern",
+      "stage": "screening",
+      "jobDescription": "Write memory-safe services in Rust: parsers, async networking and benchmarks. Code reviews are thorough and kind."
+    },
+    {
+      "key": "quillon-quant",
+      "company": "Quillon Capital",
+      "role": "Quantitative Research Intern",
+      "stage": "applied",
+      "jobDescription": "Study price movements with time-series statistics, build backtests and challenge your own results. Python, careful skepticism and clear writing are the main tools."
+    },
+    {
+      "key": "ashgrove-supply",
+      "company": "Ashgrove Distribution",
+      "role": "Supply Chain Analytics Intern",
+      "stage": "wishlist",
+      "jobDescription": "Forecast demand and plan stock across regional depots. Spreadsheets give way to optimisation models, and you will explain trade-offs to the planners who use them."
+    },
+    {
+      "key": "brightwater-energy",
+      "company": "Brightwater Power",
+      "role": "Energy Data Intern",
+      "stage": "applied",
+      "jobDescription": "Forecast electricity demand for a regional grid and detect faulty meters. Weather data, seasonality and daily dashboards for control-room staff."
+    },
+    {
+      "key": "tallow-ledger",
+      "company": "Tallow Finance",
+      "role": "Fintech Backend Intern",
+      "stage": "screening",
+      "jobDescription": "Maintain a double-entry ledger service that records every money movement. You will match bank statements, investigate mismatches and keep audit trails complete."
+    },
+    {
+      "key": "ivywell-ux",
+      "company": "Ivywell Studio",
+      "role": "Product Design Intern",
+      "stage": "interviewing",
+      "jobDescription": "Run user interviews, sketch flows in Figma and test prototypes with real customers. You will present findings to engineers every sprint and change your mind when the evidence says so."
+    },
+    {
+      "key": "summerfell-devrel",
+      "company": "Summerfell Platform",
+      "role": "Developer Advocate Intern",
+      "stage": "wishlist",
+      "jobDescription": "Write tutorials, sample projects and short videos that help developers adopt our API. You will answer forum questions and bring the common pain points back to the product team."
+    }
+  ]
+}

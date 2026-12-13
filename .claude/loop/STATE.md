@@ -7,12 +7,12 @@ Read by `/autopilot` at the start of every iteration; updated and committed at t
 - **Scope:** specs/002-mcp-server milestone M4 (US4 evaluation): T031, T032, T032a, T032b, T032c,
   T032d, T033. Out of scope: T015, T034-T037.
 - **Branch:** `002-mcp-search-eval` (also allowed: `claude/laughing-lamport-4j6uhp`)
-- **Run started:** not started
-- **Iteration:** 0 of 25
+- **Run started:** 2026-12-13 (supervised first run)
+- **Iteration:** 1 of 25 done (T031, supervised); next: T032
 - **Compactions this run:** 0 of 2
 - **Attempts on current problem:** 0 of 3
 - **No-progress streak:** 0 of 2
-- **Status:** ready (set up, supervised first iteration pending)
+- **Status:** iteration 1 finished, waiting for the user to review before iteration 2 (T032)
 
 ## Caps
 
@@ -35,7 +35,7 @@ more than 2 compactions or if the rate limit is not "allowed".
 
 ## Open items to carry
 
-- Setup script now installs `postgresql-16-pgvector`; not yet proven in a fresh session.
+- Setup script installs `postgresql-16-pgvector`; proven in a fresh session (pgvector, pwsh 7.7.1, npm test 126/126, pytest 34).
 - SC-005 (80% recall with a real embedding model) cannot be measured in the cloud; the report must
   say "not measured" and list it as open for someone with Ollama.
 - `SEMANTIC_MIN_SIMILARITY = 0.5` in apps/api/src/modules/search/service.ts is a first guess; to
@@ -46,4 +46,10 @@ more than 2 compactions or if the rate limit is not "allowed".
 
 ## Log (newest first)
 
+- Iteration 1 (T031): wrote tests first (`apps/mcp/tests/test_eval_data.py`), then generated 40 invented
+  applications and 33 queries (19 keyword, 14 semantic with no shared vocabulary) into
+  `apps/mcp/eval/data/`. MCP gate green (41 tests, ruff, mypy). Observation: Postgres was stopped
+  after the environment restarted; `pg_ctlcluster 16 main start` fixes it (the loop should check
+  `pg_isready` first). Long-description test threshold lowered to 300 chars: descriptions are
+  short, which still yields several passages for the longest ones.
 - Setup: protocol skill and state file written; allowlist proposed, not active.
